@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Splash "Royal Violet" (prototype board 02): violet tile with browser + phone, orbit ring.
+     288dp canvas, drawn inside the 192dp safe circle of the Android 12 splash API. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="288dp" android:height="288dp"
+    android:viewportWidth="288" android:viewportHeight="288">
+    <!-- soft glow -->
+    <path android:pathData="M144,144m-94,0a94,94 0,1 1,188 0a94,94 0,1 1,-188 0">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="radial" android:centerX="144" android:centerY="144" android:gradientRadius="94">
+                <item android:offset="0" android:color="#267C4DFF" />
+                <item android:offset="1" android:color="#007C4DFF" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- orbit ring (ink 10%) + dot -->
+    <path android:strokeColor="#1A1E1240" android:strokeWidth="1"
+        android:pathData="M144,144m-90,0a90,90 0,1 1,180 0a90,90 0,1 1,-180 0" />
+    <path android:fillColor="#337C4DFF" android:pathData="M144,54m-6,0a6,6 0,1 1,12 0a6,6 0,1 1,-12 0" />
+    <path android:fillColor="#FF7C4DFF" android:pathData="M144,54m-3,0a3,3 0,1 1,6 0a3,3 0,1 1,-6 0" />
+    <!-- tile 108dp, radius 30, gradient #A07DFF > #7C4DFF > #5A2FD6 -->
+    <group android:translateX="90" android:translateY="90" android:scaleX="0.75" android:scaleY="0.75">
+        <path android:pathData="M40,0h64a40,40 0,0 1,40 40v64a40,40 0,0 1,-40 40h-64a40,40 0,0 1,-40 -40v-64a40,40 0,0 1,40 -40z">
+            <aapt:attr name="android:fillColor">
+                <gradient android:type="linear" android:startX="0" android:startY="0" android:endX="144" android:endY="144">
+                    <item android:offset="0" android:color="#FFA07DFF" />
+                    <item android:offset="0.48" android:color="#FF7C4DFF" />
+                    <item android:offset="1" android:color="#FF5A2FD6" />
+                </gradient>
+            </aapt:attr>
+        </path>
+        <!-- inner top highlight -->
+        <path android:fillColor="#00000000" android:strokeColor="#4DFFFFFF" android:strokeWidth="2"
+            android:pathData="M40,1h64a39,39 0,0 1,39 39" />
+        <!-- browser window -->
+        <path android:fillColor="#33FFFFFF" android:strokeColor="#8CFFFFFF" android:strokeWidth="2"
+            android:pathData="M30,29h56a13,13 0,0 1,13 13v36a13,13 0,0 1,-13 13h-56a13,13 0,0 1,-13 -13v-36a13,13 0,0 1,13 -13z" />
+        <path android:fillColor="#FFFFFFFF" android:pathData="M29,40m-3,0a3,3 0,1 1,6 0a3,3 0,1 1,-6 0" />
+        <path android:fillColor="#B3FFFFFF" android:pathData="M39,40m-3,0a3,3 0,1 1,6 0a3,3 0,1 1,-6 0" />
+        <path android:fillColor="#73FFFFFF" android:pathData="M49,40m-3,0a3,3 0,1 1,6 0a3,3 0,1 1,-6 0" />
+        <path android:fillColor="#8CFFFFFF" android:pathData="M28,52h28a2,2 0,0 1,0 4h-28a2,2 0,0 1,0 -4z" />
+        <path android:fillColor="#66FFFFFF" android:pathData="M28,62h20a2,2 0,0 1,0 4h-20a2,2 0,0 1,0 -4z" />
+        <!-- phone -->
+        <path android:fillColor="#FFFFFFFF"
+            android:pathData="M84,44h24a16,16 0,0 1,16 16v52a16,16 0,0 1,-16 16h-24a16,16 0,0 1,-16 -16v-52a16,16 0,0 1,16 -16z" />
+        <path android:fillColor="#FFE4DEF7" android:pathData="M91,50h10a2,2 0,0 1,0 4h-10a2,2 0,0 1,0 -4z" />
+        <path android:fillColor="#FFE4DEF7" android:pathData="M89,118h14a2,2 0,0 1,0 4h-14a2,2 0,0 1,0 -4z" />
+        <path android:fillColor="#FFF1ECFF"
+            android:pathData="M91,69h10a12,12 0,0 1,12 12v10a12,12 0,0 1,-12 12h-10a12,12 0,0 1,-12 -12v-10a12,12 0,0 1,12 -12z" />
+        <!-- globe -->
+        <path android:fillColor="#00000000" android:strokeColor="#FF7C4DFF" android:strokeWidth="2.4"
+            android:pathData="M96,86m-9,0a9,9 0,1 1,18 0a9,9 0,1 1,-18 0M87,86h18M96,77c-4,3 -4,15 0,18M96,77c4,3 4,15 0,18" />
+        <!-- sparkle -->
+        <path android:fillColor="#FFFFFFFF"
+            android:pathData="M124,12c1,5 3,7 8,8c-5,1 -7,3 -8,8c-1,-5 -3,-7 -8,-8c5,-1 7,-3 8,-8z" />
+    </group>
+</vector>

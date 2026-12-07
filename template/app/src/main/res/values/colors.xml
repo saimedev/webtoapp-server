@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="w2a_surface">#FFFFFF</color>
+    <color name="w2a_on_surface">#212121</color>
+    <color name="w2a_on_surface_muted">#616161</color>
+    <color name="w2a_divider">#1F000000</color>
+</resources>

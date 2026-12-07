@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Default values; the build server overwrites this file for every app. -->
+<resources>
+    <string name="app_name">WebToApp</string>
+    <color name="w2a_theme">#3F51B5</color>
+    <color name="w2a_splash">#3F51B5</color>
+    <color name="ic_launcher_background">#3F51B5</color>
+</resources>

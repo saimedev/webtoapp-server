@@ -18,3 +18,16 @@ google-services.json
 *.db-wal
 .DS_Store
 .idea/
+# Android
+.gradle/
+.kotlin/
+.cxx/
+local.properties
+*.iml
+captures/
+*.apk
+*.aab
+app/debug/
+app/release/
+keystore.properties
+._*

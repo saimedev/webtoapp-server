@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Template manifest. The build server edits a copy per app:
+  lines tagged w2a:<name> are removed when that permission is switched off,
+  and the W2A_* markers are replaced with deep-link filters / SDK entries.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" /> <!-- w2a:location -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" /> <!-- w2a:location -->
+    <uses-permission android:name="android.permission.CAMERA" /> <!-- w2a:camera -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" /> <!-- w2a:microphone -->
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" /> <!-- w2a:microphone -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" /> <!-- w2a:notifications -->
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" /> <!-- w2a:storage -->
+
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.location" android:required="false" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+
+    <application
+        android:allowBackup="true"
+        android:hardwareAccelerated="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:theme="@style/Theme.W2A.Splash">
+
+        <activity
+            android:name=".MainActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|density"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- W2A_DEEPLINKS -->
+        </activity>
+        <!-- W2A_APPLICATION_EXTRAS -->
+    </application>
+</manifest>

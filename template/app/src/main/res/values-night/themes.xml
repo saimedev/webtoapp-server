@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark variant: also lets WebView darken pages algorithmically (isLightTheme=false). -->
+    <style name="Theme.W2A" parent="android:Theme.Material.NoActionBar">
+        <item name="android:colorPrimary">@color/w2a_theme</item>
+        <item name="android:colorAccent">@color/w2a_theme</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/black</item>
+        <item name="android:windowBackground">@color/w2a_surface</item>
+    </style>
+</resources>

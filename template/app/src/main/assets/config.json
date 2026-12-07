@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "name": "WebToApp",
+  "url": "https://example.com",
+  "themeColor": "#3F51B5",
+  "splashColor": "#3F51B5",
+  "orientation": "auto",
+  "pullToRefresh": true,
+  "loader": true,
+  "fullScreenMode": false,
+  "navigationButtons": false,
+  "externalLinksInBrowser": true,
+  "notificationsEnabled": false
+}
