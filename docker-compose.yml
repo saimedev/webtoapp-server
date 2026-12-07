@@ -1,0 +1,24 @@
+services:
+  webtoapp-server:
+    build: .
+    image: webtoapp-build-server:1.0.0
+    container_name: webtoapp-server
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      ADMIN_API_KEY: ${ADMIN_API_KEY:-change-me-to-a-long-random-string}
+      REGISTRATION_SECRET: ${REGISTRATION_SECRET:-}
+      WORKERS: ${WORKERS:-1}
+      BUILD_TIMEOUT_MIN: "30"
+      GRADLE_DAEMON: "true"
+      # PUBLIC_BASE_URL: https://build.example.com
+    volumes:
+      - webtoapp-data:/data
+      - gradle-cache:/gradle
+    # Gradle + D8 need memory; 4 GB is a comfortable minimum for one worker.
+    mem_limit: 6g
+
+volumes:
+  webtoapp-data:
+  gradle-cache:

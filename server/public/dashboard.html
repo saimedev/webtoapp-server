@@ -1,0 +1,1347 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>WebToApp · Control Center</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23191815'/%3E%3Cpath d='M8 11l3.6 11 4.4-8 4.4 8L24 11' stroke='%23e8a33d' stroke-width='2.8' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<script>
+  // Apply the saved/system theme before first paint (no flash).
+  (function () {
+    var q = new URLSearchParams(location.search).get("theme");
+    var t = q || localStorage.getItem("w2a_theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    document.documentElement.dataset.theme = t === "dark" ? "dark" : "light";
+  })();
+</script>
+<style>
+:root{
+  --font:Inter,"SF Pro Text",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:"Geist Mono","JetBrains Mono","SF Mono",ui-monospace,Menlo,Consolas,monospace;
+  --bg:#f5f4f0;--bg2:#efede7;--panel:#ffffff;--panel2:#faf9f6;--hover:#f7f5f0;
+  --ink:#1a1916;--ink2:#45423c;--muted:#78736a;--faint:#a5a097;
+  --line:#e8e5de;--line2:#f0eee8;
+  --side:#191815;--side2:#22201c;--side-ink:#ebe8e1;--side-muted:#8e897f;--side-line:#2c2a25;
+  --acc:#1d7a4c;--acc2:#16633d;--acc-soft:#e3f0e8;--acc-ink:#155c38;
+  --amb:#c27407;--amb-soft:#fcefd9;--amb-ink:#8a5306;
+  --red:#b9362c;--red-soft:#f9e5e2;--red-ink:#93271f;
+  --gry:#7c776e;--gry-soft:#eeece7;
+  --gold:#e8a33d;
+  --shadow:0 1px 2px rgba(30,25,15,.04),0 2px 8px rgba(30,25,15,.04);
+  --shadow2:0 10px 30px rgba(30,25,15,.08),0 2px 6px rgba(30,25,15,.05);
+  --ring:0 0 0 3px rgba(232,163,61,.35);
+  --r:14px;--r2:10px;
+  --term:#16150f;--term-ink:#e6e1d6;--term-line:#2a2822;
+}
+[data-theme=dark]{
+  --bg:#12110f;--bg2:#181714;--panel:#1b1a17;--panel2:#211f1c;--hover:#24221e;
+  --ink:#f1eee7;--ink2:#cfcac0;--muted:#9a958b;--faint:#6f6a62;
+  --line:#2b2925;--line2:#25231f;
+  --side:#0e0d0c;--side2:#1a1916;--side-ink:#ebe8e1;--side-muted:#7f7a71;--side-line:#23211e;
+  --acc:#3ea56f;--acc2:#4cb57e;--acc-soft:rgba(62,165,111,.14);--acc-ink:#6cc596;
+  --amb:#e09a2c;--amb-soft:rgba(224,154,44,.14);--amb-ink:#f0b75c;
+  --red:#e0675c;--red-soft:rgba(224,103,92,.14);--red-ink:#f08b82;
+  --gry:#9a958b;--gry-soft:rgba(154,149,139,.13);
+  --shadow:0 1px 2px rgba(0,0,0,.3);
+  --shadow2:0 18px 50px rgba(0,0,0,.5);
+  --term:#0d0c0a;--term-line:#24221d;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 var(--font);-webkit-font-smoothing:antialiased;font-feature-settings:"cv11","ss01","tnum" 0;transition:background .25s,color .25s}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:none;box-shadow:var(--ring);border-radius:8px}
+svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.mono{font-family:var(--mono);font-size:12.5px}
+.muted{color:var(--muted)}.faint{color:var(--faint)}.nowrap{white-space:nowrap}
+.num{font-variant-numeric:tabular-nums}
+
+/* ---------- shell ---------- */
+.shell{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh;background:linear-gradient(90deg,var(--side) 248px,transparent 248px)}
+.side{position:sticky;top:0;height:100vh;background:var(--side);color:var(--side-ink);display:flex;flex-direction:column;padding:20px 14px 16px;border-right:1px solid var(--side-line)}
+.brand{display:flex;align-items:center;gap:11px;padding:2px 8px 22px}
+.logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(145deg,#2c2924,#1b1916);border:1px solid #3a362f;display:grid;place-items:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.brand b{display:block;font-size:15px;letter-spacing:-.1px}
+.brand span{display:block;font-size:11.5px;color:var(--side-muted);margin-top:-1px}
+.navlbl{font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:var(--side-muted);padding:0 10px;margin:6px 0 8px;font-weight:600}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav a{display:flex;align-items:center;gap:11px;padding:9px 10px;border-radius:9px;color:#bfbab0;text-decoration:none;font-weight:500;font-size:13.5px;position:relative;transition:background .15s,color .15s}
+.nav a:hover{background:var(--side2);color:#fff}
+.nav a.on{background:var(--side2);color:#fff}
+.nav a.on:before{content:"";position:absolute;left:-14px;top:9px;bottom:9px;width:3px;border-radius:0 3px 3px 0;background:var(--gold)}
+.nav a.on svg{color:var(--gold)}
+.nav .cnt{margin-left:auto;font-size:11.5px;color:var(--side-muted);background:#2a2823;border-radius:999px;padding:0 8px;min-width:24px;text-align:center;font-variant-numeric:tabular-nums}
+.side .sp{flex:1}
+.srv{background:var(--side2);border:1px solid var(--side-line);border-radius:12px;padding:12px 13px;font-size:12.5px}
+.srv .row{display:flex;align-items:center;gap:8px}
+.srv .t{font-weight:600;color:#fff}
+.srv .m{color:var(--side-muted);margin-top:6px;line-height:1.55}
+.pulse{width:8px;height:8px;border-radius:50%;background:#4cb57e;position:relative;flex:none}
+.pulse:after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid #4cb57e;opacity:0;animation:ring 2s infinite}
+.pulse.err{background:#e0675c}.pulse.err:after{border-color:#e0675c}
+.pulse.off{background:#8e897f}.pulse.off:after{display:none}
+@keyframes ring{0%{transform:scale(.6);opacity:.7}100%{transform:scale(1.6);opacity:0}}
+
+.main{min-width:0;display:flex;flex-direction:column}
+.top{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--line)}
+.top-in{display:flex;align-items:center;gap:12px;padding:14px 32px;max-width:1520px;margin:0 auto;width:100%}
+.ttl h1{margin:0;font-size:19px;letter-spacing:-.35px;font-weight:650}
+.ttl p{margin:1px 0 0;font-size:12.5px;color:var(--muted)}
+.top .sp{flex:1}
+.search{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:0 11px;height:38px;width:300px;color:var(--faint);transition:border-color .15s,box-shadow .15s}
+.search:focus-within{border-color:var(--gold);box-shadow:var(--ring)}
+.search input{border:0;background:none;outline:none;font:inherit;color:var(--ink);width:100%}
+.search kbd{font:11px var(--mono);color:var(--faint);border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+.ib{height:38px;min-width:38px;border-radius:10px;border:1px solid var(--line);background:var(--panel);display:inline-grid;place-items:center;color:var(--ink2);transition:background .15s,border-color .15s;padding:0 10px}
+.ib:hover{background:var(--hover);border-color:color-mix(in srgb,var(--line) 50%,var(--muted))}
+.livechip{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-size:12.5px;color:var(--ink2);white-space:nowrap}
+.livechip .pulse{background:var(--acc)}.livechip .pulse:after{border-color:var(--acc)}
+.livechip .pulse.err{background:var(--red)}.livechip .pulse.err:after{border-color:var(--red)}
+.demo{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;background:var(--amb-soft);color:var(--amb-ink);font-size:11.5px;font-weight:650;letter-spacing:.2px;white-space:nowrap}
+.menu-btn{display:none}
+[hidden]{display:none!important}
+
+.content{padding:26px 32px 64px;max-width:1520px;margin:0 auto;width:100%}
+.view{display:none;animation:fadeup .35s ease both}
+.view.on{display:block}
+@keyframes fadeup{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.banner{display:none;align-items:center;gap:10px;margin-bottom:18px;padding:11px 14px;border-radius:12px;background:var(--red-soft);color:var(--red-ink);font-weight:500}
+
+/* ---------- cards ---------- */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);min-width:0}
+.ch{display:flex;align-items:center;gap:10px;padding:16px 20px 0}
+.ch h2{margin:0;font-size:14.5px;font-weight:650;letter-spacing:-.15px}
+.ch .sub{font-size:12.5px;color:var(--muted)}
+.ch .sp{flex:1}
+.cb{padding:16px 20px 20px}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;border-radius:999px;padding:2px 9px;background:var(--gry-soft);color:var(--muted);white-space:nowrap}
+.g{display:grid;gap:18px;margin-bottom:18px}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g-chart{grid-template-columns:minmax(0,1.85fr) minmax(0,1fr)}
+.g-live{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+.g-bottom{grid-template-columns:minmax(0,1.85fr) minmax(0,1fr)}
+
+/* stat cards */
+.stat{padding:18px 20px 16px;position:relative;overflow:hidden}
+.stat .lab{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--muted);font-weight:550}
+.stat .ico{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--gry-soft);color:var(--ink2)}
+.stat .ico svg{width:16px;height:16px}
+.stat.s-acc .ico{background:var(--acc-soft);color:var(--acc)}
+.stat.s-amb .ico{background:var(--amb-soft);color:var(--amb)}
+.stat .val{font-size:32px;font-weight:700;letter-spacing:-1.2px;margin:12px 0 2px;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat .val small{font-size:16px;font-weight:600;color:var(--muted);letter-spacing:-.3px;margin-left:2px}
+.stat .foot{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);min-height:22px}
+.trend{display:inline-flex;align-items:center;gap:3px;font-weight:650;font-size:12px;border-radius:999px;padding:1px 8px}
+.trend.up{background:var(--acc-soft);color:var(--acc-ink)}
+.trend.down{background:var(--red-soft);color:var(--red-ink)}
+.trend.flat{background:var(--gry-soft);color:var(--muted)}
+.trend svg{width:12px;height:12px;stroke-width:2.4}
+.spark{position:absolute;right:18px;top:58px;width:104px;height:36px;opacity:.95}
+
+/* chart */
+.chart{position:relative;height:250px;margin-top:4px}
+.chart svg{display:block;width:100%;height:100%;overflow:visible}
+.chart .gl{stroke:var(--line2);stroke-width:1}
+.chart .ax{fill:var(--faint);font:11px var(--font)}
+.chart .b-ok{fill:var(--acc)}.chart .b-bad{fill:var(--red)}.chart .b-run{fill:var(--amb)}
+.chart .col{cursor:default}
+.chart .col .hit{fill:transparent}
+.chart .col:hover .hit{fill:var(--hover)}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:9px;padding:8px 11px;font-size:12px;line-height:1.55;box-shadow:var(--shadow2);opacity:0;transform:translateY(4px);transition:opacity .12s,transform .12s;white-space:nowrap;z-index:5}
+.tip.on{opacity:1;transform:none}
+.tip b{display:block;font-size:12.5px;margin-bottom:2px}
+.tip i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:9px;height:9px;border-radius:3px;display:inline-block}
+
+/* breakdown */
+.donut-wrap{display:flex;align-items:center;gap:22px;margin:6px 0 18px}
+.donut{width:136px;height:136px;flex:none;position:relative}
+.donut svg{width:100%;height:100%;transform:rotate(-90deg)}
+.donut .c{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.donut .c b{display:block;font-size:26px;letter-spacing:-.8px;line-height:1}
+.donut .c span{font-size:11.5px;color:var(--muted)}
+.bk{list-style:none;margin:0;padding:0;flex:1;min-width:0}
+.bk li{display:flex;align-items:center;gap:9px;padding:6px 0;font-size:13px}
+.bk li i{width:9px;height:9px;border-radius:3px;flex:none}
+.bk li b{margin-left:auto;font-variant-numeric:tabular-nums}
+.bk li em{font-style:normal;color:var(--faint);font-size:12px;width:40px;text-align:right}
+.mini{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mini div{background:var(--panel2);border:1px solid var(--line2);border-radius:10px;padding:10px 12px}
+.mini b{display:block;font-size:18px;letter-spacing:-.4px}
+.mini span{font-size:12px;color:var(--muted)}
+
+/* live builds */
+.lb{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px;background:var(--panel2);cursor:pointer;transition:border-color .15s,transform .15s}
+.lb:hover{border-color:color-mix(in srgb,var(--amb) 45%,var(--line))}
+.lb-top{display:flex;align-items:center;gap:12px}
+.lb-top .nm{font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb-top .pk{font:12px var(--mono);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb-top .el{margin-left:auto;text-align:right;font-size:12px;color:var(--muted);white-space:nowrap}
+.lb-top .el b{display:block;font-size:18px;color:var(--ink);letter-spacing:-.4px;font-variant-numeric:tabular-nums}
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:14px 0 8px}
+.steps div{font-size:11px;color:var(--faint);font-weight:550}
+.steps div:before{content:"";display:block;height:4px;border-radius:9px;background:var(--line);margin-bottom:6px;transition:background .3s}
+.steps div.done{color:var(--muted)}.steps div.done:before{background:var(--acc)}
+.steps div.cur{color:var(--amb-ink)}.steps div.cur:before{background:linear-gradient(90deg,var(--amb) var(--p,50%),var(--line) var(--p,50%))}
+.lb .last{font:11.5px/1.5 var(--mono);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--panel);border:1px solid var(--line2);border-radius:8px;padding:6px 9px}
+.lb.q{cursor:pointer}
+.qline{display:flex;align-items:center;gap:12px;padding:10px 4px;border-top:1px dashed var(--line)}
+
+/* activity */
+.feed{list-style:none;margin:0;padding:0;position:relative}
+.feed:before{content:"";position:absolute;left:15px;top:8px;bottom:8px;width:1px;background:var(--line)}
+.feed li{display:grid;grid-template-columns:32px 1fr auto;gap:12px;padding:7px 0;align-items:start;position:relative}
+.feed li.click{cursor:pointer}
+.feed li.click:hover .ft{color:var(--acc-ink)}
+.fi{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--panel);border:1px solid var(--line);color:var(--muted);z-index:1}
+.fi svg{width:15px;height:15px}
+.fi.ok{background:var(--acc-soft);border-color:transparent;color:var(--acc)}
+.fi.error{background:var(--red-soft);border-color:transparent;color:var(--red)}
+.fi.run{background:var(--amb-soft);border-color:transparent;color:var(--amb)}
+.ft{font-size:13px;color:var(--ink2);padding-top:6px;word-break:break-word;transition:color .15s}
+.ft strong{color:var(--ink);font-weight:600}
+.fa{font-size:11.5px;color:var(--faint);white-space:nowrap;padding-top:7px}
+.feed li.fresh .fi{animation:pop .6s ease}
+@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+.scroll{max-height:380px;overflow:auto;margin-right:-8px;padding-right:8px}
+.scroll::-webkit-scrollbar{width:8px}.scroll::-webkit-scrollbar-thumb{background:var(--line);border-radius:9px}
+
+/* health */
+.hero-ok{display:flex;align-items:center;gap:14px;padding:14px;border-radius:12px;background:var(--acc-soft);margin-bottom:14px}
+.hero-ok.bad{background:var(--red-soft)}
+.hero-ok .big{width:40px;height:40px;border-radius:12px;background:var(--acc);color:#fff;display:grid;place-items:center;flex:none}
+.hero-ok.bad .big{background:var(--red)}
+.hero-ok b{display:block;font-size:14.5px}
+.hero-ok span{font-size:12.5px;color:var(--ink2)}
+.checks{list-style:none;margin:0 0 14px;padding:0}
+.checks li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line2);font-size:13px}
+.checks li:last-child{border-bottom:0}
+.checks .ok{color:var(--acc)}.checks .bad{color:var(--red)}.checks .warn{color:var(--amb)}
+.checks li span:last-child{margin-left:auto;color:var(--muted);text-align:right;font-size:12.5px;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meter{margin:12px 0}
+.meter .mt{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:6px}
+.meter .mt span{color:var(--muted)}
+.meter .tr{height:7px;background:var(--line2);border-radius:99px;overflow:hidden}
+.meter .tr i{display:block;height:100%;border-radius:99px;background:var(--ink2);transition:width .6s ease}
+.meter .tr i.warn{background:var(--amb)}.meter .tr i.bad{background:var(--red)}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.facts div{background:var(--panel2);border:1px solid var(--line2);border-radius:10px;padding:8px 11px;min-width:0}
+.facts b{display:block;font-size:11px;color:var(--faint);font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.facts span{font-size:12.5px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* tables */
+.tbar{display:flex;align-items:center;gap:10px;padding:14px 20px;border-bottom:1px solid var(--line)}
+.tbar .sp{flex:1}
+.seg{display:inline-flex;background:var(--bg2);border-radius:10px;padding:3px;gap:2px}
+.seg button{border:0;background:none;padding:5px 11px;border-radius:8px;font-size:12.5px;font-weight:550;color:var(--muted);white-space:nowrap}
+.seg button.on{background:var(--panel);color:var(--ink);box-shadow:var(--shadow)}
+.seg button .n{margin-left:5px;color:var(--faint);font-variant-numeric:tabular-nums}
+.tw{overflow:auto}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
+th{text-align:left;font-weight:600;font-size:11.5px;color:var(--faint);text-transform:uppercase;letter-spacing:.6px;padding:11px 16px;border-bottom:1px solid var(--line);white-space:nowrap;background:var(--panel)}
+td{padding:12px 16px;border-bottom:1px solid var(--line2);vertical-align:middle}
+tbody tr{cursor:pointer;transition:background .12s}
+tbody tr:hover td{background:var(--hover)}
+tbody tr.sel td{background:color-mix(in srgb,var(--gold) 9%,var(--panel))}
+tbody tr:last-child td{border-bottom:0}
+.appc{display:flex;align-items:center;gap:12px;min-width:200px}
+.av{width:36px;height:36px;border-radius:10px;flex:none;display:grid;place-items:center;font-weight:700;font-size:14px;color:#fff;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08),inset 0 1px 0 rgba(255,255,255,.15);letter-spacing:-.3px}
+.av img{width:100%;height:100%;object-fit:cover}
+.an{font-weight:600;color:var(--ink)}
+.ap{font:12px var(--mono);color:var(--muted)}
+.site{display:inline-flex;align-items:center;gap:6px;color:var(--ink2);text-decoration:none;max-width:250px}
+.site span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.site svg{width:14px;height:14px;color:var(--faint)}
+a.site:hover{color:var(--acc-ink)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px 3px 8px;white-space:nowrap;line-height:1.4}
+.pill:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.p-SUCCESS{color:var(--acc-ink);background:var(--acc-soft)}
+.p-FAILED{color:var(--red-ink);background:var(--red-soft)}
+.p-IN_PROGRESS{color:var(--amb-ink);background:var(--amb-soft)}
+.p-IN_PROGRESS:before{animation:blink 1s infinite}
+.p-QUEUED{color:var(--ink2);background:var(--gry-soft)}
+.p-DRAFT{color:var(--muted);background:var(--gry-soft)}
+.p-DRAFT:before{background:transparent;box-shadow:inset 0 0 0 1.5px currentColor}
+@keyframes blink{50%{opacity:.25}}
+.errl{display:block;color:var(--red-ink);font-size:12px;max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:3px}
+.ratio{display:flex;align-items:center;gap:8px;min-width:110px}
+.ratio .tr{flex:1;height:6px;border-radius:99px;background:var(--red-soft);overflow:hidden;max-width:70px}
+.ratio .tr i{display:block;height:100%;background:var(--acc);border-radius:99px}
+.ratio.none .tr{background:var(--line2)}
+.dl{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:4px 10px;background:var(--panel);color:var(--ink2);white-space:nowrap;transition:border-color .15s,background .15s}
+.dl:hover{border-color:var(--acc);color:var(--acc-ink)}
+.dl svg{width:14px;height:14px}
+.chev{color:var(--faint)}
+.mprog{display:inline-flex;align-items:center;gap:8px}
+.mprog .tr{width:56px;height:5px;border-radius:99px;background:var(--line2);overflow:hidden}
+.mprog .tr i{display:block;height:100%;background:var(--amb)}
+
+/* empty */
+.empty{display:flex;flex-direction:column;align-items:center;text-align:center;padding:38px 16px;color:var(--muted)}
+.empty svg.ill{width:132px;height:96px;margin-bottom:14px}
+.empty b{color:var(--ink);font-size:14.5px;font-weight:650;margin-bottom:4px}
+.empty p{margin:0;font-size:13px;max-width:340px}
+.ill .s1{fill:var(--panel2);stroke:var(--line)}
+.ill .s2{fill:var(--bg2)}
+.ill .s3{stroke:var(--faint)}
+.ill .s4{fill:var(--gold)}
+.ill .s5{fill:var(--acc)}
+
+/* log */
+.term{background:var(--term);border-radius:12px;overflow:hidden;border:1px solid var(--term-line)}
+.term-h{display:flex;align-items:center;gap:10px;padding:10px 12px 10px 14px;border-bottom:1px solid var(--term-line);color:#a8a397;font-size:12.5px}
+.term-h .dots{display:flex;gap:6px;margin-right:4px}
+.term-h .dots i{width:10px;height:10px;border-radius:50%;background:#3a372f}
+.term-h b{color:#ece8de;font-weight:600}
+.term-h .sp{flex:1}
+.tbtn{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:7px;border:1px solid #34312a;background:#1f1d18;color:#d8d3c8;font-size:12px;text-decoration:none;white-space:nowrap}
+.tbtn:hover{background:#29261f}
+.tbtn svg{width:13px;height:13px}
+.tbtn.on{border-color:#5a4a26;color:var(--gold)}
+.logbox{margin:0;padding:14px 16px 18px;color:var(--term-ink);font:12px/1.65 var(--mono);white-space:pre-wrap;word-break:break-all;height:420px;overflow:auto;counter-reset:ln}
+.logbox .ln{display:block;padding-left:44px;position:relative}
+.logbox .ln:before{counter-increment:ln;content:counter(ln);position:absolute;left:0;width:32px;text-align:right;color:#4d4a42}
+.logbox .lh{color:#fff;font-weight:600}.logbox .lo{color:#7fcf9f}.logbox .le{color:#f2877d}.logbox .lw{color:#eab95a}.logbox .lt{color:#9d988c}
+.logbox::-webkit-scrollbar{width:10px}.logbox::-webkit-scrollbar-thumb{background:#2f2c26;border-radius:9px}
+.cursor{display:inline-block;width:7px;height:14px;background:var(--gold);vertical-align:-2px;animation:blink 1s steps(1) infinite}
+
+/* drawer */
+.scrim{position:fixed;inset:0;background:rgba(20,18,14,.38);backdrop-filter:blur(2px);opacity:0;pointer-events:none;transition:opacity .25s;z-index:50}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:10px;right:10px;bottom:10px;width:min(820px,calc(100vw - 20px));background:var(--bg);border:1px solid var(--line);border-radius:18px;z-index:51;transform:translateX(calc(100% + 30px));transition:transform .32s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;box-shadow:var(--shadow2);overflow:hidden}
+.drawer.on{transform:none}
+.dh{position:relative;padding:22px 24px 18px;background:var(--panel);border-bottom:1px solid var(--line);overflow:hidden}
+.dh .glow{position:absolute;inset:0;opacity:.13;pointer-events:none}
+.dh-row{position:relative;display:flex;align-items:center;gap:16px}
+.dh .av{width:56px;height:56px;border-radius:16px;font-size:22px}
+.dh h3{margin:0;font-size:20px;letter-spacing:-.4px;line-height:1.25;word-break:break-word}
+.dh .meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px;font-size:12.5px;color:var(--muted)}
+.dh .sp{flex:1;min-width:0}
+.dh-act{position:relative;display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 13px;border-radius:9px;border:1px solid var(--line);background:var(--panel);font-size:13px;font-weight:600;text-decoration:none;color:var(--ink2);white-space:nowrap}
+.btn:hover{background:var(--hover)}
+.btn svg{width:15px;height:15px}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.pri:hover{opacity:.9}
+.btn[aria-disabled=true]{opacity:.45;pointer-events:none}
+.db{overflow:auto;padding:18px 24px 28px;display:flex;flex-direction:column;gap:16px;flex:1}
+.db>*{flex-shrink:0}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.tile b{display:block;font-size:18px;letter-spacing:-.4px;font-variant-numeric:tabular-nums}
+.tile span{font-size:12px;color:var(--muted)}
+.sect{background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.sect>h4{margin:0;padding:13px 16px;font-size:13px;font-weight:650;border-bottom:1px solid var(--line2);display:flex;align-items:center;gap:8px}
+.sect>h4 .sp{flex:1}
+.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line2);border-bottom:1px solid var(--line2)}
+.kv div{padding:11px 16px;min-width:0;background:var(--panel)}
+.kv b{display:block;font-size:11px;color:var(--faint);font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px}
+.kv span{word-break:break-word;font-size:13px}
+.feat{display:flex;flex-wrap:wrap;gap:7px;padding:13px 16px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;border-radius:999px;padding:3px 10px 3px 7px;background:var(--acc-soft);color:var(--acc-ink);font-weight:550}
+.chip svg{width:13px;height:13px;stroke-width:2.4}
+.chip.off{background:var(--gry-soft);color:var(--faint)}
+.sw{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-1px;margin-right:7px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+.hist{list-style:none;margin:0;padding:6px}
+.hist li{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:14px;align-items:center;padding:9px 10px;border-radius:9px;cursor:pointer;font-size:13px;transition:background .12s}
+.hist li:hover{background:var(--hover)}
+.hist li.on{background:color-mix(in srgb,var(--gold) 12%,var(--panel))}
+.errbox{display:flex;gap:10px;align-items:flex-start;background:var(--red-soft);color:var(--red-ink);border-radius:12px;padding:12px 14px;font-size:13px;word-break:break-word}
+.errbox svg{margin-top:1px}
+.bigbar{height:8px;border-radius:99px;background:var(--line2);overflow:hidden}
+.bigbar i{display:block;height:100%;background:linear-gradient(90deg,var(--amb),var(--gold));border-radius:99px;position:relative;transition:width .6s}
+.bigbar i:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);animation:shimmer 1.6s infinite}
+@keyframes shimmer{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.x{position:absolute;top:16px;right:16px;z-index:2}
+
+/* modal + toast */
+.modal{position:fixed;inset:0;display:none;place-items:center;background:rgba(20,18,14,.5);backdrop-filter:blur(3px);z-index:70}
+.modal.on{display:grid}
+.mbox{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px;width:min(420px,92vw);box-shadow:var(--shadow2)}
+.mbox h3{margin:0 0 6px;font-size:17px}
+.mbox p{margin:0 0 16px;color:var(--muted);font-size:13px}
+.inp{width:100%;height:40px;border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:0 12px;font:inherit;color:var(--ink);outline:none}
+.inp:focus{border-color:var(--gold);box-shadow:var(--ring)}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:13px;font-weight:550;opacity:0;transition:all .25s;z-index:80;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* bottom nav (phone) */
+.bnav{display:none}
+
+@media (max-width:1280px){
+  .g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .g-chart,.g-live,.g-bottom{grid-template-columns:1fr}
+}
+@media (max-width:900px){
+  .shell{grid-template-columns:1fr;background:none}
+  .ch{flex-wrap:wrap}
+  .ch .legend{width:100%;order:3}
+  .term-h .mono{display:none}
+  .qline .mono{display:none}
+  .qline span[style*="font-weight"]{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .side{display:none}
+  .top-in{padding:12px 16px;gap:8px}
+  .search{display:none}
+  .livechip .lt{display:none}
+  .content{padding:16px 14px 96px}
+  .ttl p{display:none}
+  .ttl h1{font-size:17px}
+  #pauseBtn{display:none}
+  .demo .full{display:none}
+  .stat .val{font-size:27px}
+  .spark{width:80px}
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kv{grid-template-columns:1fr 1fr}
+  .drawer{top:0;right:0;bottom:0;width:100vw;border-radius:0;border:0}
+  .bnav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:40;background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+  .bnav a{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;color:var(--muted);text-decoration:none;padding:5px 0;font-weight:550}
+  .bnav a.on{color:var(--ink)}
+  .bnav a.on svg{color:var(--amb)}
+  .tbar{flex-wrap:wrap;padding:12px 14px}
+  .tbar .seg{overflow:auto;max-width:100%}
+  .mobsearch{display:flex!important;width:100%}
+  .hide-m{display:none}
+  td,th{padding:11px 12px}
+}
+@media (max-width:560px){
+  .g4{gap:12px}
+  .stat{padding:14px 14px 12px}
+  .stat .val{font-size:24px}
+  .stat .spark{display:none}
+  .stat .foot{font-size:11.5px}
+  .donut-wrap{flex-direction:column;align-items:stretch}
+  .donut{margin:0 auto}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="side">
+    <div class="brand">
+      <div class="logo"><svg width="20" height="20" viewBox="0 0 32 32"><path d="M7 10l3.8 12 5.2-9 5.2 9L25 10" stroke="#e8a33d" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div><b>WebToApp</b><span>Build control center</span></div>
+    </div>
+    <div class="navlbl">Workspace</div>
+    <nav class="nav" id="sideNav"></nav>
+    <div class="sp"></div>
+    <div class="srv" id="srvCard">
+      <div class="row"><span class="pulse off" id="srvPulse"></span><span class="t" id="srvTitle">Connecting…</span></div>
+      <div class="m" id="srvMeta">—</div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="top"><div class="top-in">
+      <div class="ttl"><h1 id="pageTitle">Overview</h1><p id="pageSub">Everything your build server is doing, live.</p></div>
+      <span class="demo" id="demoChip" hidden>Sample<span class="full"> data · preview</span></span>
+      <div class="sp"></div>
+      <label class="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input id="q" type="search" placeholder="Search apps, packages, builds…" autocomplete="off"><kbd>/</kbd></label>
+      <span class="livechip" id="liveChip"><span class="pulse" id="livePulse"></span><span class="lt" id="liveText">Connecting…</span></span>
+      <button class="ib" id="pauseBtn" type="button" title="Pause live updates" aria-label="Pause live updates"></button>
+      <button class="ib" id="refreshBtn" type="button" title="Refresh now" aria-label="Refresh now"></button>
+      <button class="ib" id="themeBtn" type="button" title="Toggle dark mode" aria-label="Toggle dark mode"></button>
+    </div></header>
+
+    <div class="content">
+      <div class="banner" id="banner"></div>
+
+      <!-- OVERVIEW -->
+      <section class="view on" data-view="overview">
+        <div class="g g4" id="stats"></div>
+        <div class="g g-chart">
+          <div class="card">
+            <div class="ch"><div><h2>Build activity</h2><div class="sub" id="chartSub">Last 14 days</div></div><div class="sp"></div>
+              <div class="legend"><span><i style="background:var(--acc)"></i>Succeeded</span><span><i style="background:var(--red)"></i>Failed</span><span><i style="background:var(--amb)"></i>Running</span></div></div>
+            <div class="cb"><div class="chart" id="chart"><div class="tip" id="tip"></div></div></div>
+          </div>
+          <div class="card">
+            <div class="ch"><div><h2>Status breakdown</h2><div class="sub">All builds and apps</div></div></div>
+            <div class="cb" id="breakdown"></div>
+          </div>
+        </div>
+        <div class="g g-live">
+          <div class="card">
+            <div class="ch"><div><h2>Live builds</h2><div class="sub" id="liveSub">Running and queued right now</div></div><div class="sp"></div><span class="badge" id="workersBadge">—</span></div>
+            <div class="cb" id="liveBuilds"></div>
+          </div>
+          <div class="card">
+            <div class="ch"><div><h2>Activity</h2><div class="sub">Newest first</div></div><div class="sp"></div><a class="badge" href="#/builds" style="text-decoration:none">All builds</a></div>
+            <div class="cb"><div class="scroll"><ul class="feed" id="feed"></ul></div></div>
+          </div>
+        </div>
+        <div class="g g-bottom">
+          <div class="card">
+            <div class="ch"><div><h2>Recent apps</h2><div class="sub">Latest created or updated</div></div><div class="sp"></div><a class="badge" href="#/apps" style="text-decoration:none">View all</a></div>
+            <div class="cb" style="padding:10px 4px 6px"><div class="tw" id="recentApps"></div></div>
+          </div>
+          <div class="card">
+            <div class="ch"><div><h2>Server health</h2><div class="sub" id="healthSub">—</div></div></div>
+            <div class="cb" id="health"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- APPS -->
+      <section class="view" data-view="apps">
+        <div class="card">
+          <div class="tbar">
+            <div class="seg" id="appSeg"></div><div class="sp"></div>
+            <label class="search mobsearch" style="display:none"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input class="q2" type="search" placeholder="Search apps…" autocomplete="off"></label>
+            <span class="muted hide-m" id="appsCount" style="font-size:12.5px"></span>
+          </div>
+          <div class="tw" id="appsTable"></div>
+        </div>
+      </section>
+
+      <!-- BUILDS -->
+      <section class="view" data-view="builds">
+        <div class="card">
+          <div class="tbar">
+            <div class="seg" id="buildSeg"></div><div class="sp"></div>
+            <label class="search mobsearch" style="display:none"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input class="q2" type="search" placeholder="Search builds…" autocomplete="off"></label>
+            <span class="muted hide-m" id="buildsCount" style="font-size:12.5px"></span>
+          </div>
+          <div class="tw" id="buildsTable"></div>
+        </div>
+      </section>
+
+      <!-- DEVICES -->
+      <section class="view" data-view="devices">
+        <div class="card">
+          <div class="tbar"><h2 style="margin:0;font-size:14.5px">Registered devices</h2><div class="sp"></div><span class="muted" id="devCount" style="font-size:12.5px"></span></div>
+          <div class="tw" id="devTable"></div>
+        </div>
+      </section>
+
+      <!-- LOG -->
+      <section class="view" data-view="log">
+        <div class="term">
+          <div class="term-h"><span class="dots"><i></i><i></i><i></i></span><b>server.log</b><span class="mono" id="srvLogFile" style="font-size:11.5px"></span><span class="sp"></span>
+            <button class="tbtn on" id="srvFollow" type="button">Follow</button></div>
+          <pre class="logbox" id="srvLog" style="height:calc(100vh - 220px);min-height:360px"></pre>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<nav class="bnav" id="bottomNav"></nav>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <button class="ib x" id="dClose" type="button" aria-label="Close"></button>
+  <div class="dh" id="dHead"></div>
+  <div class="db" id="dBody"></div>
+</aside>
+
+<div class="modal" id="keyModal">
+  <form class="mbox" id="keyForm">
+    <h3>Unlock dashboard</h3>
+    <p>This browser isn't on the server's machine or local network. Enter <span class="mono">ADMIN_API_KEY</span> from <span class="mono">server/.env</span>. It stays in this browser only.</p>
+    <input class="inp mono" id="keyInput" type="password" placeholder="ADMIN_API_KEY" autocomplete="off" required>
+    <div style="display:flex;justify-content:flex-end;margin-top:16px"><button class="btn pri" type="submit">Unlock</button></div>
+  </form>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+// ---- Preview mode: ?demo (sample data) or ?demo=empty. Never used on the real dashboard URL. ----
+(function () {
+  var mode = new URLSearchParams(location.search).get("demo");
+  if (mode === null && location.protocol !== "file:") return;
+  var empty = mode === "empty";
+  var seed = 7;
+  var rnd = function () { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+  var NOW = Date.now();
+  var iso = function (msAgo) { return new Date(NOW - msAgo).toISOString(); };
+  var H = 3600000, D = 86400000;
+  var devices = empty ? [] : [
+    { id: "dev_k3n8", deviceId: "a1f0c7e2d93b", label: "realme RMX5020", displayName: "Saleem", createdAt: iso(13 * D) },
+    { id: "dev_p2x1", deviceId: "77c1be09aa21", label: "Redmi Note 14", displayName: "Ayesha", createdAt: iso(11 * D) },
+    { id: "dev_m9q4", deviceId: "0be44f19c6d0", label: "Samsung A55", displayName: null, createdAt: iso(9 * D) },
+    { id: "dev_t5r7", deviceId: "c3d29e8f1a77", label: "Pixel 8", displayName: "Usman", createdAt: iso(6 * D) },
+    { id: "dev_w1z6", deviceId: "5e6f7a8b9c0d", label: "vivo Y36", displayName: null, createdAt: iso(2 * D) },
+    { id: "dev_h8j2", deviceId: "9a8b7c6d5e4f", label: "Infinix Hot 40", displayName: "Bilal", createdAt: iso(5 * H) }
+  ];
+  var appDefs = empty ? [] : [
+    ["Karachi Eats", "https://karachieats.pk", "pk.karachieats.app", "#c2410c", 0, 12],
+    ["Lahore Fashion Hub", "https://lahorefashionhub.com", "com.lahorefashionhub.shop", "#9f1239", 1, 11],
+    ["Tech News PK", "https://technews.pk", "pk.technews.reader", "#292524", 3, 10],
+    ["Al-Noor School Portal", "https://portal.alnoorschool.edu.pk", "pk.edu.alnoor.portal", "#166534", 0, 9],
+    ["Sial Motors", "https://sialmotors.pk/inventory", "pk.sialmotors.app", "#78350f", 2, 7],
+    ["Green Grocer", "https://greengrocer.pk", "pk.greengrocer.store", "#15803d", 1, 6],
+    ["Daily Quran", "https://dailyquran.org", "org.dailyquran.app", "#44403c", 0, 4],
+    ["Fit Studio Islamabad", "https://fitstudio.pk", "pk.fitstudio.members", "#b45309", 3, 2],
+    ["Travel Pakistan", "https://travelpakistan.example", "example.travelpakistan", "#57534e", 5, 0.2]
+  ];
+  var apps = [], builds = [], logs = {};
+  var stagesLog = function (b, app, status) {
+    var l = ["== WebToApp build " + b.id + " for \"" + app.name + "\" (" + app.packageName + ") v" + b.versionName + " (" + b.versionCode + ")",
+      "== Website: " + app.websiteUrl, "== Started " + (b.startedAt || b.createdAt) + " on darwin",
+      "== SDKs: ads=false push=false analytics=false crashlytics=false",
+      "== Website check: HTTP 200 in " + (180 + Math.round(rnd() * 600)) + " ms",
+      "[1/5] Preparing project from template ...", "[2/5] Generating launcher icons ...", "[3/5] Preparing signing key ...",
+      "[4/5] Running Gradle: assembleRelease bundleRelease ...", "> Configure project :app"];
+    var tasks = ["preBuild", "preReleaseBuild", "checkReleaseAarMetadata", "generateReleaseResValues", "mapReleaseSourceSetPaths", "generateReleaseResources", "mergeReleaseResources", "processReleaseMainManifest", "processReleaseManifest", "processReleaseResources", "compileReleaseKotlin", "compileReleaseJavaWithJavac", "dexBuilderRelease", "mergeDexRelease", "mergeReleaseJniLibFolders", "optimizeReleaseResources", "packageRelease", "createReleaseApkListingFileRedirect", "assembleRelease", "bundleRelease", "signReleaseBundle"];
+    var n = status === "IN_PROGRESS" ? 11 : status === "FAILED" ? 11 : tasks.length;
+    for (var i = 0; i < n; i++) l.push("> Task :app:" + tasks[i]);
+    if (status === "FAILED") {
+      l.push("e: file:///build/app/src/main/java/app/MainActivity.kt:142:9 Unresolved reference: WebViewAssetLoader", "", "FAILURE: Build failed with an exception.", "* What went wrong:", "Execution failed for task ':app:compileReleaseKotlin'.", "> Compilation error. See log for more details", "BUILD FAILED in 1m 12s", "", "BUILD FAILED: Gradle exited with code 1. See the log for details.");
+    } else if (status === "SUCCESS") {
+      l.push("BUILD SUCCESSFUL in 1m 38s", "42 actionable tasks: 42 executed", "[5/5] Collecting outputs ...", "[apksigner] Verifies", "APK signature verified.", "== BUILD SUCCESSFUL in 104s");
+    } else if (status === "IN_PROGRESS") {
+      l.push("w: Kotlin: 'setAppCacheEnabled' is deprecated and will be removed");
+    }
+    return l;
+  };
+  appDefs.forEach(function (d, idx) {
+    var id = "app_" + (idx + 1).toString(36) + "x" + Math.floor(rnd() * 1e6).toString(36);
+    var owner = devices[idx % devices.length];
+    var created = d[5] * D + Math.round(rnd() * 5 * H);
+    var app = { id: id, name: d[0], packageName: d[2], websiteUrl: d[1], ownerId: owner.id, owner: owner.displayName || owner.label,
+      themeColor: d[3], splashColor: "#ffffff", orientation: idx % 4 === 3 ? "auto" : "portrait", versionName: "1." + d[4] + ".0", versionCode: d[4] + 1,
+      hasIcon: false, hasSplash: idx % 2 === 0, hasGoogleServices: idx % 3 === 0, hasKeystore: true,
+      features: { pullToRefresh: true, loader: true, fullScreen: idx % 3 === 1, navigationButtons: idx % 2 === 0, externalLinksInBrowser: true, notifications: idx % 3 === 0 },
+      extras: { adsEnabled: idx % 4 === 0, pushEnabled: idx % 3 === 0, offlinePage: true }, createdAt: iso(created), updatedAt: iso(created * 0.4) };
+    apps.push(app);
+    var nb = idx === 8 ? 1 : 2 + Math.floor(rnd() * 5);
+    for (var k = 0; k < nb; k++) {
+      var ago = created - (created / nb) * k - Math.round(rnd() * 3 * H);
+      ago = Math.max(ago, 20 * 60000);
+      var st = rnd() < 0.2 ? "FAILED" : "SUCCESS";
+      var dur = 70 + Math.round(rnd() * 110);
+      builds.push({ id: "bld_" + Math.floor(rnd() * 1e9).toString(36), appId: id, appName: app.name, packageName: app.packageName, ownerId: owner.id, owner: app.owner,
+        status: st, stage: st === "SUCCESS" ? "done" : "failed", progress: 100, versionName: app.versionName, versionCode: app.versionCode,
+        errorMessage: st === "FAILED" ? "Gradle exited with code 1. See the log for details." : null,
+        apkSize: st === "SUCCESS" ? 5200000 + Math.round(rnd() * 3e6) : null, aabSize: st === "SUCCESS" ? 4100000 + Math.round(rnd() * 2e6) : null,
+        hasApk: st === "SUCCESS", hasAab: st === "SUCCESS", createdAt: iso(ago), startedAt: iso(ago - 9000), finishedAt: iso(ago - 9000 - dur * 1000), durationSec: dur, queuePosition: 0 });
+    }
+  });
+  if (!empty) {
+    var a8 = apps[8], a2 = apps[2];
+    builds.push({ id: "bld_live7k2", appId: a8.id, appName: a8.name, packageName: a8.packageName, ownerId: a8.ownerId, owner: a8.owner, status: "IN_PROGRESS", stage: "compiling", progress: 58, versionName: a8.versionName, versionCode: a8.versionCode, errorMessage: null, apkSize: null, aabSize: null, hasApk: false, hasAab: false, createdAt: iso(96000), startedAt: iso(88000), finishedAt: null, durationSec: 88, queuePosition: 0 });
+    builds.push({ id: "bld_q9w3e1", appId: a2.id, appName: a2.name, packageName: a2.packageName, ownerId: a2.ownerId, owner: a2.owner, status: "QUEUED", stage: "queued", progress: 0, versionName: a2.versionName, versionCode: a2.versionCode, errorMessage: null, apkSize: null, aabSize: null, hasApk: false, hasAab: false, createdAt: iso(31000), startedAt: null, finishedAt: null, durationSec: null, queuePosition: 1 });
+  }
+  builds.sort(function (x, y) { return x.createdAt < y.createdAt ? 1 : -1; });
+  builds.forEach(function (b) { var app = apps.find(function (a) { return a.id === b.appId; }); logs[b.id] = b.status === "QUEUED" ? [] : stagesLog(b, app, b.status); });
+  var liveExtra = ["> Task :app:compileReleaseJavaWithJavac", "> Task :app:dexBuilderRelease", "> Task :app:mergeDexRelease", "> Task :app:mergeReleaseJniLibFolders", "> Task :app:optimizeReleaseResources", "> Task :app:packageRelease"];
+  var t0 = Date.now();
+  var tickLive = function () {
+    var b = builds.find(function (x) { return x.id === "bld_live7k2"; }); if (!b) return;
+    var el = (Date.now() - t0) / 1000;
+    b.durationSec = 88 + Math.round(el);
+    var add = Math.min(liveExtra.length, Math.floor(el / 3));
+    var base = stagesLog(b, apps[8], "IN_PROGRESS");
+    logs[b.id] = base.concat(liveExtra.slice(0, add));
+    b.progress = Math.min(94, 58 + add * 5);
+  };
+  var withLatest = function (a) {
+    var bs = builds.filter(function (b) { return b.appId === a.id; });
+    var latest = bs[0] || null;
+    return Object.assign({}, a, { status: latest ? latest.status : "DRAFT", latestBuild: latest, buildCount: bs.length,
+      successCount: bs.filter(function (b) { return b.status === "SUCCESS"; }).length, failedCount: bs.filter(function (b) { return b.status === "FAILED"; }).length });
+  };
+  var startedAt = iso(3 * D + 4 * H + 12 * 60000);
+  function overview() {
+    tickLive();
+    var c = function (s) { return builds.filter(function (b) { return b.status === s; }).length; };
+    var fin = c("SUCCESS") + c("FAILED");
+    var ok = builds.filter(function (b) { return b.status === "SUCCESS"; });
+    var today = new Date(); today.setHours(0, 0, 0, 0);
+    return {
+      generatedAt: new Date().toISOString(), access: "local",
+      stats: { apps: apps.length, appsToday: apps.filter(function (a) { return new Date(a.createdAt) >= today; }).length, devices: devices.length, activeOwners24h: empty ? 0 : 4,
+        builds: builds.length, buildsToday: builds.filter(function (b) { return new Date(b.createdAt) >= today; }).length, success: c("SUCCESS"), failed: c("FAILED"), queued: c("QUEUED"), building: c("IN_PROGRESS"),
+        successRate: fin ? Math.round(c("SUCCESS") / fin * 1000) / 10 : null, avgBuildSec: ok.length ? Math.round(ok.reduce(function (s, b) { return s + b.durationSec; }, 0) / ok.length) : null,
+        apkBytes: ok.reduce(function (s, b) { return s + (b.apkSize || 0); }, 0), aabBytes: ok.reduce(function (s, b) { return s + (b.aabSize || 0); }, 0) },
+      active: builds.filter(function (b) { return b.status === "IN_PROGRESS" || b.status === "QUEUED"; }).map(function (b) { return Object.assign({}, b, { logTail: (logs[b.id] || []).slice(-6) }); }),
+      daily: [],
+      system: { version: "2.0.0", startedAt: startedAt, uptimeSec: Math.round((Date.now() - Date.parse(startedAt)) / 1000), node: "v24.22.1", pid: 3739, platform: "Darwin 25.1.0 (arm64)", hostname: "Saleems-MacBook-Pro.local",
+        cpus: 10, loadAvg: [2.14, 1.86, 1.73], memory: { rssBytes: 96 * 1048576, freeBytes: 5.2 * 1073741824, totalBytes: 16 * 1073741824 }, disk: { freeBytes: 182 * 1073741824, totalBytes: 494 * 1073741824 },
+        lanAddresses: ["192.168.1.8"], port: 3000, workers: 1, activeWorkers: c("IN_PROGRESS"), buildTimeoutMin: 30, dataDir: "/Users/saleemsial/w2a-data", dbBytes: 286720, schemaVersion: 2,
+        androidHome: "/Users/saleemsial/Library/Android/sdk", androidSdkOk: true, buildTools: "36.0.0", platforms: ["android-34", "android-35", "android-36"], javaHome: "/Users/saleemsial/Library/Java/JavaVirtualMachines/jbr-21.0.11/Contents/Home",
+        javaOk: true, javaVersion: "21.0.11", keytoolOk: true, templateDir: "/Users/saleemsial/AndroidStudioProjects/webtoapp-clone/template", templateOk: true, adminKeyConfigured: true, registrationOpen: true, gradleDaemon: true, tls: false }
+    };
+  }
+  function activity() {
+    var ev = [];
+    builds.forEach(function (b) {
+      ev.push({ at: b.createdAt, kind: "build_queued", level: "info", text: "Build queued for " + b.appName + " v" + b.versionName + " by " + b.owner, appId: b.appId, buildId: b.id });
+      if (b.startedAt) ev.push({ at: b.startedAt, kind: "build_started", level: "info", text: "Build started: " + b.appName, appId: b.appId, buildId: b.id });
+      if (b.finishedAt) ev.push(b.status === "SUCCESS" ? { at: b.finishedAt, kind: "build_success", level: "ok", text: "Build succeeded: " + b.appName + " in " + b.durationSec + "s", appId: b.appId, buildId: b.id }
+        : { at: b.finishedAt, kind: "build_failed", level: "error", text: "Build failed: " + b.appName + " (" + b.errorMessage + ")", appId: b.appId, buildId: b.id });
+    });
+    apps.forEach(function (a) { ev.push({ at: a.createdAt, kind: "app_created", level: "info", text: "App created: " + a.name + " (" + a.packageName + ") by " + a.owner, appId: a.id }); });
+    devices.forEach(function (d) { ev.push({ at: d.createdAt, kind: "device_registered", level: "info", text: "Device registered: " + (d.displayName || d.label) }); });
+    ev.push({ at: startedAt, kind: "server_started", level: "warn", text: "Server started (pid 3739)" });
+    ev.sort(function (x, y) { return x.at < y.at ? 1 : -1; });
+    return { items: ev.slice(0, 80) };
+  }
+  var srvLog = ["WebToApp build server 2.0.0 listening on http://0.0.0.0:3000", "LAN address(es) for the phone app: http://192.168.1.8:3000", "data: /Users/saleemsial/w2a-data", "template: /Users/saleemsial/AndroidStudioProjects/webtoapp-clone/template", "ANDROID_HOME: /Users/saleemsial/Library/Android/sdk", "workers: 1"];
+  builds.slice().reverse().forEach(function (b) { srvLog.push("[queue] build " + b.id + " started (app " + b.appId + ")"); if (b.finishedAt) srvLog.push("[queue] build " + b.id + " " + b.status + (b.errorMessage ? ": " + b.errorMessage : "")); });
+  window.__W2A_DEMO__ = {
+    empty: empty,
+    handle: function (path) {
+      var u = new URL(path, "http://x"), p = u.pathname, m;
+      if (p === "/overview") return overview();
+      if (p === "/activity") return activity();
+      if (p === "/apps") return { items: apps.map(withLatest).sort(function (x, y) { return x.updatedAt < y.updatedAt ? 1 : -1; }) };
+      if ((m = p.match(/^\/apps\/([^/]+)$/))) { var a = apps.find(function (x) { return x.id === decodeURIComponent(m[1]); }); if (!a) throw new Error("HTTP 404 for " + path); return Object.assign(withLatest(a), { builds: builds.filter(function (b) { return b.appId === a.id; }) }); }
+      if (p === "/builds") { tickLive(); return { items: builds }; }
+      if ((m = p.match(/^\/builds\/([^/]+)\/log$/))) return (logs[decodeURIComponent(m[1])] || []).join("\n");
+      if ((m = p.match(/^\/builds\/([^/]+)$/))) { tickLive(); var b = builds.find(function (x) { return x.id === decodeURIComponent(m[1]); }); if (!b) throw new Error("HTTP 404 for " + path); var lg = logs[b.id] || []; return Object.assign({}, b, { logBytes: lg.join("\n").length, logTail: lg }); }
+      if (p === "/devices") return { items: devices.map(function (d) { var mine = builds.filter(function (b) { return b.ownerId === d.id; }); return Object.assign({}, d, { apps: apps.filter(function (a) { return a.ownerId === d.id; }).length, builds: mine.length, lastActiveAt: mine[0] ? mine[0].createdAt : d.createdAt }); }) };
+      if (p === "/server-log") return { file: "/Users/saleemsial/w2a-data/server.log", exists: true, lines: srvLog };
+      throw new Error("HTTP 404 for " + path);
+    }
+  };
+})();
+</script>
+<script>
+(() => {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const DEMO = window.__W2A_DEMO__ || null;
+  const KEY_STORE = "w2a_admin_key";
+
+  // ---------- icons ----------
+  const P = {
+    overview: '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
+    apps: '<rect x="5" y="2" width="14" height="20" rx="3"/><path d="M11 18h2"/>',
+    builds: '<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.3 7 12 12l8.7-5"/><path d="M12 22V12"/>',
+    devices: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+    log: '<path d="m4 17 6-6-6-6"/><path d="M12 19h8"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/>',
+    moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+    refresh: '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
+    pause: '<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>',
+    play: '<path d="m7 4 13 8-13 8V4z"/>',
+    check: '<path d="M20 6 9 17l-5-5"/>',
+    x: '<path d="M18 6 6 18M6 6l12 12"/>',
+    alert: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/>',
+    clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+    download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
+    ext: '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+    globe: '<circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
+    copy: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+    zap: '<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>',
+    plus: '<circle cx="12" cy="12" r="10"/><path d="M8 12h8M12 8v8"/>',
+    pencil: '<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>',
+    power: '<path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/>',
+    up: '<path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/>',
+    down: '<path d="m22 17-8.5-8.5-5 5L2 7"/><path d="M16 17h6v-6"/>',
+    chev: '<path d="m9 18 6-6-6-6"/>',
+    timer: '<path d="M10 2h4"/><path d="M12 14l3-3"/><circle cx="12" cy="14" r="8"/>',
+    target: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+    phone: '<rect x="5" y="2" width="14" height="20" rx="3"/><path d="M11 18h2"/>',
+    file: '<path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><path d="M14 2v6h6"/>',
+  };
+  const ic = (n, cls = "i") => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[n] || ""}</svg>`;
+
+  // ---------- helpers ----------
+  const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const safeUrl = (u) => (/^https?:\/\//i.test(String(u || "")) ? String(u) : null);
+  const safeHex = (c) => (/^#[0-9a-f]{3}([0-9a-f]{3})?$/i.test(String(c || "")) ? String(c) : null);
+  const fmtNum = (n) => (n == null ? "—" : Number(n).toLocaleString());
+  const fmtBytes = (b) => {
+    if (!b) return "—";
+    const u = ["B", "KB", "MB", "GB", "TB"]; let i = 0, n = Number(b);
+    while (n >= 1024 && i < u.length - 1) { n /= 1024; i++; }
+    return (n >= 100 || i === 0 ? n.toFixed(0) : n.toFixed(1)) + " " + u[i];
+  };
+  const fmtDur = (s) => {
+    if (s == null) return "—";
+    s = Math.round(s);
+    if (s < 60) return s + "s";
+    const m = Math.floor(s / 60), r = s % 60;
+    if (m < 60) return m + "m " + String(r).padStart(2, "0") + "s";
+    const h = Math.floor(m / 60);
+    if (h < 48) return h + "h " + String(m % 60).padStart(2, "0") + "m";
+    return Math.floor(h / 24) + "d " + (h % 24) + "h";
+  };
+  const fmtTime = (iso) => {
+    if (!iso) return "—";
+    const d = new Date(iso); if (isNaN(d)) return "—";
+    return d.toDateString() === new Date().toDateString()
+      ? d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })
+      : d.toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+  };
+  const fmtFull = (iso) => (iso ? new Date(iso).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }) : "—");
+  const ago = (iso) => {
+    if (!iso) return "—";
+    const s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
+    if (s < 10) return "just now";
+    if (s < 60) return Math.floor(s) + "s ago";
+    if (s < 3600) return Math.floor(s / 60) + "m ago";
+    if (s < 86400) return Math.floor(s / 3600) + "h ago";
+    return Math.floor(s / 86400) + "d ago";
+  };
+  const dayKey = (d) => { const x = new Date(d); return x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0"); };
+  const last14 = () => { const out = []; for (let i = 13; i >= 0; i--) { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - i); out.push(d); } return out; };
+  const LABEL = { SUCCESS: "Succeeded", FAILED: "Failed", IN_PROGRESS: "Building", QUEUED: "Queued", DRAFT: "Never built" };
+  const pill = (st) => `<span class="pill p-${esc(st)}">${esc(LABEL[st] || st)}</span>`;
+  const AV = ["#57534e", "#7c5a3a", "#3f6650", "#7a4b45", "#5c5650", "#8a6a33", "#5b4f45", "#6b4f2e"];
+  const avColor = (app) => {
+    const hex = safeHex(app && app.themeColor);
+    if (hex && hex.toLowerCase() !== "#ffffff" && hex.toLowerCase() !== "#fff") return hex;
+    let h = 0; for (const c of String((app && app.name) || "?")) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+    return AV[h % AV.length];
+  };
+  const initials = (name) => {
+    const w = String(name || "?").replace(/[^\p{L}\p{N} ]/gu, " ").trim().split(/\s+/).filter(Boolean);
+    return esc(((w[0] || "?")[0] + (w[1] ? w[1][0] : "")).toUpperCase());
+  };
+  const key = () => localStorage.getItem(KEY_STORE) || "";
+  const withKey = (u) => (key() ? u + (u.includes("?") ? "&" : "?") + "key=" + encodeURIComponent(key()) : u);
+  const avatar = (app) => {
+    const ini = initials(app && app.name);
+    const bg = avColor(app);
+    if (app && app.hasIcon && !DEMO) return `<div class="av" style="background:${bg}" data-l="${ini}"><img alt="" loading="lazy" src="${esc(withKey("/admin/api/apps/" + encodeURIComponent(app.id) + "/icon"))}" onerror="this.parentNode.textContent=this.parentNode.dataset.l"></div>`;
+    return `<div class="av" style="background:${bg}">${ini}</div>`;
+  };
+  const artUrl = (id, kind) => (DEMO ? "#" : withKey("/admin/api/builds/" + encodeURIComponent(id) + "/" + kind));
+  const toast = (msg) => { const t = $("toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("on"), 1800); };
+
+  // empty-state illustration (warm neutrals + gold accent)
+  const ILL = {
+    box: '<svg class="ill" viewBox="0 0 132 96" fill="none"><ellipse class="s2" cx="66" cy="86" rx="46" ry="6"/><path class="s1" d="M28 36 66 20l38 16v34L66 86 28 70z" stroke-width="1.5"/><path class="s3" d="M28 36l38 16 38-16M66 52v34" stroke-width="1.5"/><circle class="s4" cx="98" cy="20" r="5"/><circle class="s5" cx="22" cy="24" r="3"/><path class="s3" d="M110 44h8M114 40v8" stroke-width="1.5" stroke-linecap="round"/></svg>',
+    calm: '<svg class="ill" viewBox="0 0 132 96" fill="none"><ellipse class="s2" cx="66" cy="86" rx="46" ry="6"/><rect class="s1" x="34" y="18" width="64" height="62" rx="12" stroke-width="1.5"/><path class="s3" d="M48 40h36M48 52h24M48 64h30" stroke-width="1.5" stroke-linecap="round"/><circle class="s4" cx="98" cy="22" r="10"/><path d="m93.5 22 3 3 5.5-6" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    phone: '<svg class="ill" viewBox="0 0 132 96" fill="none"><ellipse class="s2" cx="66" cy="86" rx="46" ry="6"/><rect class="s1" x="46" y="10" width="40" height="72" rx="9" stroke-width="1.5"/><path class="s3" d="M60 72h12" stroke-width="1.5" stroke-linecap="round"/><rect class="s2" x="53" y="22" width="26" height="16" rx="4"/><path class="s3" d="M53 46h26M53 54h18" stroke-width="1.5" stroke-linecap="round"/><circle class="s4" cx="96" cy="26" r="5"/><circle class="s5" cx="34" cy="40" r="3"/></svg>',
+  };
+  const empty = (ill, title, text) => `<div class="empty">${ILL[ill]}<b>${esc(title)}</b><p>${esc(text)}</p></div>`;
+
+  // ---------- state ----------
+  const VIEWS = {
+    overview: { t: "Overview", s: "Everything your build server is doing, live." },
+    apps: { t: "Apps", s: "Every app created from the phone app." },
+    builds: { t: "Builds", s: "Full build history with logs and downloads." },
+    devices: { t: "Devices", s: "Phones registered with this server." },
+    log: { t: "Server log", s: "Live output of the build server process." },
+  };
+  const S = {
+    view: "overview", paused: false, failing: false, lastOk: 0, firstLoad: true,
+    ov: null, act: [], apps: null, builds: null, devices: null, srv: null,
+    appFilter: "", buildFilter: "", q: "",
+    drawer: null, selBuild: null, follow: true, srvFollow: true,
+    seen: new Set(), firstFeed: true, sig: {},
+  };
+
+  async function api(path, asText) {
+    if (DEMO) { await new Promise((r) => setTimeout(r, 40)); return DEMO.handle(path); }
+    const headers = {};
+    if (key()) headers["X-API-Key"] = key();
+    const res = await fetch("/admin/api" + path, { headers, cache: "no-store" });
+    if (res.status === 401) { showKey(); throw new Error("unauthorized"); }
+    if (!res.ok) throw new Error("HTTP " + res.status + " for " + path);
+    return asText ? res.text() : res.json();
+  }
+  const setHTML = (el, html, k) => { if (S.sig[k] === html) return false; S.sig[k] = html; el.innerHTML = html; return true; };
+
+  // ---------- chrome ----------
+  function renderNav() {
+    const s = S.ov ? S.ov.stats : null;
+    const cnt = { apps: s ? s.apps : "", builds: s ? s.builds : "", devices: s ? s.devices : "" };
+    const items = Object.keys(VIEWS).map((v) => `<a href="#/${v}" class="${S.view === v ? "on" : ""}">${ic(v)}<span>${esc(VIEWS[v].t)}</span>${cnt[v] !== undefined && cnt[v] !== "" ? `<span class="cnt">${esc(cnt[v])}</span>` : ""}</a>`).join("");
+    setHTML($("sideNav"), items, "nav");
+    setHTML($("bottomNav"), Object.keys(VIEWS).map((v) => `<a href="#/${v}" class="${S.view === v ? "on" : ""}">${ic(v)}<span>${esc(v === "log" ? "Log" : VIEWS[v].t)}</span></a>`).join(""), "bnav");
+  }
+  function setLive() {
+    const p = $("livePulse"), t = $("liveText"), sp = $("srvPulse");
+    const cls = S.paused ? "pulse off" : S.failing ? "pulse err" : "pulse";
+    p.className = cls; sp.className = cls;
+    t.textContent = S.paused ? "Paused" : S.failing ? "Reconnecting…" : S.lastOk ? "Live · " + ago(new Date(S.lastOk).toISOString()) : "Connecting…";
+    $("pauseBtn").innerHTML = ic(S.paused ? "play" : "pause");
+    $("pauseBtn").title = S.paused ? "Resume live updates" : "Pause live updates";
+  }
+  function setTheme(t) {
+    document.documentElement.dataset.theme = t;
+    localStorage.setItem("w2a_theme", t);
+    $("themeBtn").innerHTML = ic(t === "dark" ? "sun" : "moon");
+    S.sig = {}; renderAll();
+  }
+  $("themeBtn").innerHTML = ic(document.documentElement.dataset.theme === "dark" ? "sun" : "moon");
+  $("themeBtn").addEventListener("click", () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
+  $("refreshBtn").innerHTML = ic("refresh");
+  $("refreshBtn").addEventListener("click", () => { tick(true); toast("Refreshed"); });
+  $("pauseBtn").addEventListener("click", () => { S.paused = !S.paused; setLive(); if (!S.paused) tick(true); });
+  $("dClose").innerHTML = ic("x");
+  if (DEMO) $("demoChip").hidden = false;
+
+  // search
+  const onSearch = (v) => { S.q = v.trim().toLowerCase(); document.querySelectorAll("#q,.q2").forEach((i) => { if (i.value !== v) i.value = v; }); if (S.view === "overview" && S.q) go("apps"); renderLists(true); };
+  $("q").addEventListener("input", (e) => onSearch(e.target.value));
+  document.querySelectorAll(".q2").forEach((i) => i.addEventListener("input", (e) => onSearch(e.target.value)));
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "/" && !/input|textarea/i.test(document.activeElement.tagName)) { e.preventDefault(); $("q").focus(); }
+    if (e.key === "Escape" && S.drawer) closeDrawer();
+  });
+
+  // routing: #/view?app=..&build=..
+  function parseHash() {
+    const h = location.hash.replace(/^#\/?/, "");
+    const [v, qs] = h.split("?");
+    return { view: VIEWS[v] ? v : "overview", params: new URLSearchParams(qs || "") };
+  }
+  function go(view) { location.hash = "#/" + view; }
+  function applyRoute() {
+    const r = parseHash();
+    if (r.view !== S.view) {
+      S.view = r.view;
+      document.querySelectorAll(".view").forEach((s) => s.classList.toggle("on", s.dataset.view === S.view));
+      $("pageTitle").textContent = VIEWS[S.view].t;
+      $("pageSub").textContent = VIEWS[S.view].s;
+      document.title = VIEWS[S.view].t + " · WebToApp";
+      renderNav(); renderAll(); tick(true);
+      window.scrollTo({ top: 0 });
+    }
+    const app = r.params.get("app");
+    if (app && (app !== S.drawer || (r.params.get("build") || null) !== S.selBuild)) openDrawer(app, r.params.get("build"), true);
+    else if (!app && S.drawer) closeDrawer(true);
+  }
+  window.addEventListener("hashchange", applyRoute);
+
+  // ---------- overview ----------
+  function sparkSvg(vals, color) {
+    if (!vals.length || vals.every((v) => !v)) return "";
+    const w = 110, h = 38, max = Math.max(1, ...vals), n = vals.length;
+    const pts = vals.map((v, i) => [(i / (n - 1)) * w, h - 3 - (v / max) * (h - 8)]);
+    let d = `M${pts[0][0]},${pts[0][1]}`;
+    for (let i = 1; i < n; i++) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i]; const cx = (x0 + x1) / 2; d += ` C${cx},${y0} ${cx},${y1} ${x1},${y1}`; }
+    const id = "g" + Math.random().toString(36).slice(2, 8);
+    return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><defs><linearGradient id="${id}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity=".22"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs><path d="${d} L${w},${h} L0,${h} Z" fill="url(#${id})"/><path d="${d}" fill="none" stroke="${color}" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+  }
+  const cssVar = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  function perDay(list, dateField, fn) {
+    const days = last14().map(dayKey);
+    const m = new Map(days.map((d) => [d, []]));
+    for (const x of list || []) { const k = x[dateField] ? dayKey(x[dateField]) : null; if (k && m.has(k)) m.get(k).push(x); }
+    return days.map((d) => fn(m.get(d)));
+  }
+  function trend(cur, prev, suffix) {
+    if (!cur && !prev) return `<span class="trend flat">No activity</span>`;
+    if (!prev) return `<span class="trend up">${ic("up")}New</span>`;
+    const pct = Math.round(((cur - prev) / prev) * 100);
+    if (pct === 0) return `<span class="trend flat">0%</span>`;
+    return `<span class="trend ${pct > 0 ? "up" : "down"}">${ic(pct > 0 ? "up" : "down")}${Math.abs(pct)}%</span>${suffix ? ` <span>${esc(suffix)}</span>` : ""}`;
+  }
+  function renderStats() {
+    const o = S.ov; if (!o) return;
+    const s = o.stats, builds = S.builds || [], apps = S.apps || [];
+    const bDay = perDay(builds, "createdAt", (l) => l.length);
+    const aDay0 = perDay(apps, "createdAt", (l) => l.length);
+    const firstDay = last14()[0]; firstDay.setHours(0, 0, 0, 0);
+    let run = apps.filter((a) => new Date(a.createdAt) < firstDay).length;
+    const aDay = aDay0.map((v) => (run += v));
+    const rDay = perDay(builds, "finishedAt", (l) => { const f = l.filter((b) => b.status === "SUCCESS" || b.status === "FAILED"); return f.length ? f.filter((b) => b.status === "SUCCESS").length / f.length : 0; });
+    const dDay = perDay(builds.filter((b) => b.status === "SUCCESS"), "finishedAt", (l) => (l.length ? l.reduce((a, b) => a + (b.durationSec || 0), 0) / l.length : 0));
+    const sum = (a) => a.reduce((x, y) => x + y, 0);
+    const wk = sum(bDay.slice(7)), pwk = sum(bDay.slice(0, 7));
+    const acc = cssVar("--acc"), amb = cssVar("--amb"), ink = cssVar("--ink2");
+    const fastest = builds.filter((b) => b.status === "SUCCESS" && b.durationSec).reduce((m, b) => Math.min(m, b.durationSec), Infinity);
+    const cards = [
+      { c: "", ico: "apps", l: "Total apps", v: fmtNum(s.apps), f: s.appsToday ? `<span class="trend up">${ic("up")}+${s.appsToday}</span><span>created today</span>` : `<span>${s.apps ? "No new apps today" : "Waiting for the first app"}</span>`, sp: sparkSvg(aDay, ink) },
+      { c: "", ico: "builds", l: "Total builds", v: fmtNum(s.builds), f: trend(wk, pwk, "vs last week"), sp: sparkSvg(bDay, ink) },
+      { c: "s-acc", ico: "target", l: "Success rate", v: s.successRate == null ? "—" : s.successRate + "<small>%</small>", f: `<span><b style="color:var(--acc-ink)">${fmtNum(s.success)}</b> passed · <b style="color:var(--red-ink)">${fmtNum(s.failed)}</b> failed</span>`, sp: sparkSvg(rDay, acc) },
+      { c: "s-amb", ico: "timer", l: "Avg build time", v: s.avgBuildSec == null ? "—" : fmtDur(s.avgBuildSec).replace(/(\d+)([smhd])/g, "$1<small>$2</small>"), f: `<span>${isFinite(fastest) ? "Fastest " + esc(fmtDur(fastest)) + " · " : ""}${s.building ? s.building + " building" : "idle"}${s.queued ? " · " + s.queued + " queued" : ""}</span>`, sp: sparkSvg(dDay, amb) },
+    ];
+    setHTML($("stats"), cards.map((x) => `<div class="card stat ${x.c}">${x.sp}<div class="lab"><span class="ico">${ic(x.ico)}</span>${esc(x.l)}</div><div class="val">${x.v}</div><div class="foot">${x.f}</div></div>`).join(""), "stats");
+  }
+
+  function renderChart() {
+    const el = $("chart"); if (!el || !S.builds) return;
+    const days = last14();
+    const data = perDay(S.builds, "createdAt", (l) => ({ ok: l.filter((b) => b.status === "SUCCESS").length, bad: l.filter((b) => b.status === "FAILED").length, run: l.filter((b) => b.status === "IN_PROGRESS" || b.status === "QUEUED").length }));
+    const W = Math.max(300, el.clientWidth), H = 250, pl = 30, pr = 4, pt = 10, pb = 26;
+    const max0 = Math.max(0, ...data.map((d) => d.ok + d.bad + d.run));
+    const step = max0 <= 4 ? 1 : max0 <= 8 ? 2 : max0 <= 20 ? 5 : Math.ceil(max0 / 4 / 5) * 5;
+    const max = Math.max(4, Math.ceil(max0 / step) * step);
+    const y = (v) => pt + (H - pt - pb) * (1 - v / max);
+    const cw = (W - pl - pr) / data.length, bw = Math.min(30, cw * 0.56);
+    let g = "";
+    for (let v = 0; v <= max; v += step) g += `<line class="gl" x1="${pl}" x2="${W - pr}" y1="${y(v)}" y2="${y(v)}"/><text class="ax" x="${pl - 8}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
+    const bars = data.map((d, i) => {
+      const x = pl + i * cw + (cw - bw) / 2;
+      let yy = y(0), segs = "";
+      const seg = (n, cls, top) => { if (!n) return ""; const h = y(0) - y(n); yy -= h; return `<rect class="${cls}" x="${x}" y="${yy}" width="${bw}" height="${Math.max(0, h - (top ? 0 : 1.5))}" rx="${top ? 5 : 0}"/>`; };
+      const order = [["ok", "b-ok"], ["bad", "b-bad"], ["run", "b-run"]].filter(([k]) => d[k]);
+      order.forEach(([k, cls], j) => { segs += seg(d[k], cls, j === order.length - 1); });
+      // square the bottom of the top-rounded stack by overlaying (simple + crisp)
+      const isToday = i === data.length - 1;
+      const lbl = isToday ? "Today" : days[i].toLocaleDateString([], data.length > 10 && W < 560 ? { day: "numeric" } : { month: "short", day: "numeric" });
+      const showLbl = W >= 560 || i % 2 === 1 || isToday;
+      return `<g class="col" data-i="${i}"><rect class="hit" x="${pl + i * cw + 2}" y="${pt}" width="${cw - 4}" height="${H - pt - pb}" rx="8"/>${segs}${showLbl ? `<text class="ax" x="${pl + i * cw + cw / 2}" y="${H - 6}" text-anchor="middle"${isToday ? ' style="font-weight:600;fill:var(--ink2)"' : ""}>${esc(lbl)}</text>` : ""}</g>`;
+    }).join("");
+    const total = data.reduce((a, d) => a + d.ok + d.bad + d.run, 0);
+    $("chartSub").textContent = total ? `${total} build${total === 1 ? "" : "s"} in the last 14 days` : "Last 14 days · no builds yet";
+    const html = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${g}${bars}</svg>` + (total ? "" : `<div style="position:absolute;inset:0 0 26px 30px;display:grid;place-items:center;color:var(--faint);font-size:13px">Builds will chart here as they happen</div>`);
+    if (setHTML(el, html + '<div class="tip" id="tip"></div>', "chart")) {
+      el.querySelectorAll(".col").forEach((c) => {
+        c.addEventListener("mouseenter", () => {
+          const i = +c.dataset.i, d = data[i], tip = $("tip");
+          tip.innerHTML = `<b>${esc(days[i].toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" }))}</b><i style="background:var(--acc)"></i>${d.ok} succeeded<br><i style="background:var(--red)"></i>${d.bad} failed${d.run ? `<br><i style="background:var(--amb)"></i>${d.run} running` : ""}`;
+          const x = pl + i * cw + cw / 2;
+          tip.style.left = Math.min(W - 150, Math.max(0, x - 70)) + "px";
+          tip.style.top = Math.max(0, y(d.ok + d.bad + d.run) - 86) + "px";
+          tip.classList.add("on");
+        });
+        c.addEventListener("mouseleave", () => $("tip").classList.remove("on"));
+      });
+    }
+  }
+
+  function renderBreakdown() {
+    const o = S.ov; if (!o) return;
+    const s = o.stats;
+    const drafts = (S.apps || []).filter((a) => a.status === "DRAFT").length;
+    const parts = [["Succeeded", s.success, "var(--acc)"], ["Failed", s.failed, "var(--red)"], ["Building", s.building, "var(--amb)"], ["Queued", s.queued, "var(--faint)"]];
+    const tot = s.builds;
+    const R = 54, C = 2 * Math.PI * R;
+    let off = 0;
+    const arcs = tot ? parts.filter((p) => p[1]).map(([, n, col]) => { const len = (n / tot) * C; const a = `<circle cx="68" cy="68" r="${R}" fill="none" stroke="${col}" stroke-width="14" stroke-dasharray="${Math.max(0, len - 2)} ${C}" stroke-dashoffset="${-off}" stroke-linecap="butt"/>`; off += len; return a; }).join("") : "";
+    const html = `<div class="donut-wrap"><div class="donut"><svg viewBox="0 0 136 136"><circle cx="68" cy="68" r="${R}" fill="none" stroke="var(--line2)" stroke-width="14"/>${arcs}</svg><div class="c"><div><b class="num">${fmtNum(tot)}</b><span>builds</span></div></div></div>
+      <ul class="bk">${parts.map(([l, n, col]) => `<li><i style="background:${col}"></i>${esc(l)}<b>${fmtNum(n)}</b><em>${tot ? Math.round((n / tot) * 100) + "%" : "—"}</em></li>`).join("")}</ul></div>
+      <div class="mini"><div><b class="num">${fmtNum(s.devices)}</b><span>Devices · ${fmtNum(s.activeOwners24h)} active today</span></div><div><b class="num">${fmtNum(drafts)}</b><span>Apps never built</span></div>
+      <div><b class="num">${esc(fmtBytes(s.apkBytes))}</b><span>APKs produced</span></div><div><b class="num">${esc(fmtBytes(s.aabBytes))}</b><span>AABs produced</span></div></div>`;
+    setHTML($("breakdown"), html, "bk");
+  }
+
+  const STEPS = [["preparing", "Prepare"], ["icons", "Icons"], ["signing", "Sign"], ["compiling", "Compile"], ["packaging", "Package"]];
+  function stepsHtml(b) {
+    const idx = STEPS.findIndex(([k]) => k === b.stage);
+    const lo = [0, 4, 10, 18, 22, 96], hi = [4, 10, 18, 22, 94, 100];
+    return `<div class="steps">${STEPS.map(([, l], i) => {
+      let cls = i < idx ? "done" : i === idx ? "cur" : "";
+      const p = i === idx ? Math.max(8, Math.min(100, ((b.progress - lo[i]) / Math.max(1, hi[i] - lo[i])) * 100)) : 0;
+      return `<div class="${cls}" style="--p:${p.toFixed(0)}%">${esc(l)}</div>`;
+    }).join("")}</div>`;
+  }
+  function renderLive() {
+    const o = S.ov; if (!o) return;
+    const a = o.active, y = o.system;
+    $("workersBadge").textContent = `${y.activeWorkers}/${y.workers} worker${y.workers === 1 ? "" : "s"} busy`;
+    const run = a.filter((b) => b.status === "IN_PROGRESS"), q = a.filter((b) => b.status === "QUEUED");
+    $("liveSub").textContent = a.length ? `${run.length} running · ${q.length} queued` : "Running and queued right now";
+    let html;
+    if (!a.length) html = empty("calm", "All quiet", "No builds are running or waiting. When a phone starts a build it will appear here with live progress.");
+    else html = run.map((b) => {
+      const app = (S.apps || []).find((x) => x.id === b.appId) || { name: b.appName, id: b.appId };
+      const lastLine = (b.logTail || []).filter((l) => l.trim()).slice(-1)[0] || "Starting…";
+      return `<div class="lb" data-app="${esc(b.appId)}" data-build="${esc(b.id)}">
+        <div class="lb-top">${avatar(app)}<div style="min-width:0"><div class="nm">${esc(b.appName || b.appId)}</div><div class="pk">${esc(b.packageName || "")} · v${esc(b.versionName)}</div></div>
+          <div class="el"><b>${esc(b.progress)}%</b>${esc(fmtDur(b.durationSec))} elapsed</div></div>
+        ${stepsHtml(b)}
+        <div class="last">${esc(lastLine)}</div></div>`;
+    }).join("") + q.map((b) => `<div class="qline" data-app="${esc(b.appId)}" data-build="${esc(b.id)}" style="cursor:pointer">${pill("QUEUED")}<span style="font-weight:600">${esc(b.appName || b.appId)}</span><span class="muted mono" style="font-size:12px">#${esc(b.queuePosition)} in line</span><span class="sp" style="flex:1"></span><span class="faint" style="font-size:12px">${esc(ago(b.createdAt))}</span></div>`).join("");
+    setHTML($("liveBuilds"), html, "live");
+  }
+
+  const EVI = { build_queued: ["clock", ""], build_started: ["zap", "run"], build_success: ["check", "ok"], build_failed: ["x", "error"], app_created: ["plus", ""], app_updated: ["pencil", ""], device_registered: ["phone", ""], server_started: ["power", "run"] };
+  function renderFeed() {
+    const items = S.act || [];
+    const sig = items.map((e) => e.at + e.kind + (e.buildId || e.appId || "")).join("|") + document.documentElement.dataset.theme;
+    if (sig === S.sig.feedk) { document.querySelectorAll("#feed .fa").forEach((n) => (n.textContent = ago(n.dataset.at))); return; }
+    S.sig.feedk = sig;
+    if (!items.length) { $("feed").innerHTML = `<li style="display:block">${empty("box", "No activity yet", "Device registrations, new apps and builds will stream in here.")}</li>`; return; }
+    const bold = (t) => esc(t).replace(/^([^:]+:)/, "<strong>$1</strong>");
+    $("feed").innerHTML = items.map((e) => {
+      const id = e.at + e.kind + (e.buildId || e.appId || "");
+      const fresh = !S.firstFeed && !S.seen.has(id); S.seen.add(id);
+      const [icn, cls] = EVI[e.kind] || ["clock", ""];
+      const attrs = e.appId ? ` data-app="${esc(e.appId)}"${e.buildId ? ` data-build="${esc(e.buildId)}"` : ""}` : "";
+      return `<li class="${e.appId ? "click" : ""}${fresh ? " fresh" : ""}"${attrs}><span class="fi ${cls}">${ic(icn)}</span><div class="ft">${bold(e.text)}</div><div class="fa" data-at="${esc(e.at)}" title="${esc(fmtFull(e.at))}">${esc(ago(e.at))}</div></li>`;
+    }).join("");
+    S.firstFeed = false;
+  }
+
+  function renderHealth() {
+    const o = S.ov; if (!o) return;
+    const y = o.system;
+    const ready = y.androidSdkOk && y.javaOk && y.templateOk;
+    $("healthSub").textContent = `Up ${fmtDur(y.uptimeSec)} · since ${fmtTime(y.startedAt)}`;
+    const chk = (ok, label, val) => `<li><span class="${ok === true ? "ok" : ok === "warn" ? "warn" : "bad"}">${ic(ok === true ? "check" : ok === "warn" ? "alert" : "x")}</span><span>${esc(label)}</span><span title="${esc(val)}">${esc(val)}</span></li>`;
+    const memUsed = y.memory.totalBytes - y.memory.freeBytes, memPct = Math.round((memUsed / y.memory.totalBytes) * 100);
+    const diskPct = y.disk ? Math.round(((y.disk.totalBytes - y.disk.freeBytes) / y.disk.totalBytes) * 100) : null;
+    const meter = (l, v, pct) => `<div class="meter"><div class="mt"><b style="font-weight:600">${esc(l)}</b><span>${esc(v)}</span></div><div class="tr"><i class="${pct > 90 ? "bad" : pct > 75 ? "warn" : ""}" style="width:${pct}%"></i></div></div>`;
+    const html = `<div class="hero-ok ${ready ? "" : "bad"}"><div class="big">${ic(ready ? "check" : "alert")}</div><div><b>${ready ? "Ready to build" : "Needs attention"}</b><span>${esc(y.workers)} worker${y.workers === 1 ? "" : "s"} · ${esc(y.activeWorkers)} busy · timeout ${esc(y.buildTimeoutMin)} min</span></div></div>
+      <ul class="checks">
+        ${chk(y.androidSdkOk, "Android SDK", y.androidSdkOk ? "build-tools " + (y.buildTools || "?") + (y.platforms.length ? " · " + y.platforms.slice(-1)[0] : "") : "Not found")}
+        ${chk(y.javaOk, "JDK", y.javaOk ? "Java " + y.javaVersion : "Not found")}
+        ${chk(y.templateOk, "App template", y.templateOk ? "Present" : "Missing")}
+        ${chk(y.adminKeyConfigured ? true : "warn", "Admin key", y.adminKeyConfigured ? "Configured" : "Not set")}
+        ${chk(y.registrationOpen ? "warn" : true, "Registration", y.registrationOpen ? "Open to any device" : "Secret required")}
+      </ul>
+      ${y.disk ? meter("Disk", fmtBytes(y.disk.freeBytes) + " free of " + fmtBytes(y.disk.totalBytes), diskPct) : ""}
+      ${meter("Memory", fmtBytes(memUsed) + " of " + fmtBytes(y.memory.totalBytes) + " · server " + fmtBytes(y.memory.rssBytes), memPct)}
+      <div class="facts">
+        <div><b>LAN address</b><span class="mono">${esc(y.lanAddresses.map((ip) => ip + ":" + y.port).join(", ") || "—")}</span></div>
+        <div><b>Node · PID</b><span>${esc(y.node)} · ${esc(y.pid)}</span></div>
+        <div><b>Database</b><span>${esc(fmtBytes(y.dbBytes))} · schema v${esc(y.schemaVersion)}</span></div>
+        <div><b>Load</b><span>${esc(y.loadAvg.join(" / "))} · ${esc(y.cpus)} CPU</span></div>
+      </div>`;
+    setHTML($("health"), html, "health");
+    $("srvTitle").textContent = S.failing ? "Server unreachable" : ready ? "Server online" : "Server needs attention";
+    $("srvMeta").innerHTML = `v${esc(y.version || "?")} · up ${esc(fmtDur(y.uptimeSec))}<br><span class="mono" style="font-size:11.5px">${esc((y.lanAddresses[0] || "localhost") + ":" + y.port)}</span>`;
+  }
+
+  // ---------- lists ----------
+  const match = (obj, fields) => !S.q || fields.some((f) => String(obj[f] ?? "").toLowerCase().includes(S.q));
+  function siteCell(u0) {
+    const u = safeUrl(u0);
+    const label = esc(String(u0 || "").replace(/^https?:\/\//i, "").replace(/\/$/, ""));
+    return u ? `<a class="site" href="${esc(u)}" target="_blank" rel="noopener noreferrer" title="${esc(u)}">${ic("globe")}<span>${label}</span></a>` : `<span class="site" title="${esc(u0)}">${ic("globe")}<span>${label}</span></span>`;
+  }
+  function ratio(a) {
+    if (!a.buildCount) return `<span class="faint">No builds</span>`;
+    const fin = a.successCount + a.failedCount;
+    return `<div class="ratio ${fin ? "" : "none"}"><div class="tr"><i style="width:${fin ? (a.successCount / fin) * 100 : 0}%"></i></div><span class="num">${esc(a.buildCount)}</span></div>`;
+  }
+  function appsTable(rows, compact) {
+    return `<table><thead><tr><th>App</th>${compact ? "" : '<th class="hide-m">Website</th>'}<th>Status</th>${compact ? '<th class="hide-m">Version</th>' : ""}<th class="hide-m">Builds</th><th class="hide-m">Last build</th>${compact ? "" : '<th class="hide-m">Download</th><th class="hide-m">Owner</th>'}<th></th></tr></thead><tbody>` +
+      rows.map((a) => {
+        const b = a.latestBuild;
+        return `<tr data-app="${esc(a.id)}" class="${S.drawer === a.id ? "sel" : ""}">
+          <td><div class="appc">${avatar(a)}<div style="min-width:0"><div class="an">${esc(a.name)}</div><div class="ap">${esc(a.packageName)}</div></div></div></td>
+          ${compact ? "" : `<td class="hide-m">${siteCell(a.websiteUrl)}</td>`}
+          <td>${pill(a.status)}${b && b.status === "IN_PROGRESS" ? `<div class="mprog" style="margin-top:6px"><div class="tr"><i style="width:${Math.max(3, b.progress)}%"></i></div><span class="faint" style="font-size:11.5px">${esc(b.progress)}%</span></div>` : ""}${!compact && b && b.status === "FAILED" && b.errorMessage ? `<span class="errl" title="${esc(b.errorMessage)}">${esc(b.errorMessage)}</span>` : ""}</td>
+          ${compact ? `<td class="nowrap hide-m">${esc(a.versionName)} <span class="faint">(${esc(a.versionCode)})</span></td>` : ""}
+          <td class="hide-m">${ratio(a)}</td>
+          <td class="nowrap hide-m"><span title="${esc(b ? fmtFull(b.createdAt) : "")}">${b ? esc(ago(b.finishedAt || b.startedAt || b.createdAt)) : '<span class="faint">—</span>'}</span>${b && b.durationSec != null ? `<div class="faint" style="font-size:12px">${esc(fmtDur(b.durationSec))}</div>` : ""}</td>
+          ${compact ? "" : `<td class="hide-m">${b && b.hasApk ? `<a class="dl" href="${esc(artUrl(b.id, "apk"))}">${ic("download")}APK · ${esc(fmtBytes(b.apkSize))}</a>` : '<span class="faint">—</span>'}</td><td class="hide-m nowrap">${esc(a.owner)}</td>`}
+          <td class="chev">${ic("chev")}</td></tr>`;
+      }).join("") + `</tbody></table>`;
+  }
+  function segHtml(id, cur, opts) {
+    return opts.map(([v, l, n]) => `<button type="button" data-seg="${id}" data-v="${esc(v)}" class="${cur === v ? "on" : ""}">${esc(l)}<span class="n">${esc(n)}</span></button>`).join("");
+  }
+  function renderApps() {
+    const all = S.apps;
+    const recent = $("recentApps");
+    if (all == null) { setHTML(recent, "", "recent"); return; }
+    setHTML(recent, all.length ? appsTable(all.slice(0, 6), true) : empty("phone", "No apps yet", "When someone turns a website into an app from the phone, it shows up here instantly."), "recent");
+    if (S.view !== "apps") return;
+    const cnt = (st) => all.filter((a) => a.status === st).length;
+    setHTML($("appSeg"), segHtml("app", S.appFilter, [["", "All", all.length], ["SUCCESS", "Live", cnt("SUCCESS")], ["IN_PROGRESS", "Building", cnt("IN_PROGRESS") + cnt("QUEUED")], ["FAILED", "Failed", cnt("FAILED")], ["DRAFT", "Never built", cnt("DRAFT")]]), "appSeg");
+    const rows = all.filter((a) => (!S.appFilter || a.status === S.appFilter || (S.appFilter === "IN_PROGRESS" && a.status === "QUEUED")) && match(a, ["name", "packageName", "websiteUrl", "owner", "id"]));
+    $("appsCount").textContent = rows.length === all.length ? `${all.length} app${all.length === 1 ? "" : "s"}` : `${rows.length} of ${all.length}`;
+    setHTML($("appsTable"), !all.length ? empty("phone", "No apps yet", "Apps created from the WebToApp phone app will appear here automatically.") : !rows.length ? empty("box", "Nothing matches", "Try a different search or filter.") : appsTable(rows, false), "appsT");
+  }
+  function renderBuilds() {
+    if (S.view !== "builds" || S.builds == null) return;
+    const all = S.builds;
+    const cnt = (st) => all.filter((b) => b.status === st).length;
+    setHTML($("buildSeg"), segHtml("build", S.buildFilter, [["", "All", all.length], ["SUCCESS", "Succeeded", cnt("SUCCESS")], ["FAILED", "Failed", cnt("FAILED")], ["IN_PROGRESS", "Running", cnt("IN_PROGRESS")], ["QUEUED", "Queued", cnt("QUEUED")]]), "buildSeg");
+    const rows = all.filter((b) => (!S.buildFilter || b.status === S.buildFilter) && match(b, ["appName", "packageName", "id", "errorMessage", "owner"]));
+    $("buildsCount").textContent = rows.length === all.length ? `${all.length} build${all.length === 1 ? "" : "s"}` : `${rows.length} of ${all.length}`;
+    const html = !all.length ? empty("box", "No builds yet", "Every build, its log and its APK/AAB downloads will be listed here.") : !rows.length ? empty("box", "Nothing matches", "Try a different search or filter.") :
+      `<table><thead><tr><th>App</th><th>Status</th><th class="hide-m">Build</th><th class="hide-m">Started</th><th class="hide-m">Duration</th><th class="hide-m">Artifacts</th><th></th></tr></thead><tbody>` +
+      rows.map((b) => {
+        const app = (S.apps || []).find((x) => x.id === b.appId) || { name: b.appName || "?", id: b.appId };
+        return `<tr data-app="${esc(b.appId)}" data-build="${esc(b.id)}" class="${S.selBuild === b.id ? "sel" : ""}">
+        <td><div class="appc">${avatar(app)}<div style="min-width:0"><div class="an">${esc(b.appName || "(deleted app)")}</div><div class="ap">${esc(b.packageName || "")}</div></div></div></td>
+        <td>${pill(b.status)}${b.status === "IN_PROGRESS" ? `<div class="mprog" style="margin-top:6px"><div class="tr"><i style="width:${Math.max(3, b.progress)}%"></i></div><span class="faint" style="font-size:11.5px">${esc(b.stage)} · ${esc(b.progress)}%</span></div>` : ""}${b.status === "QUEUED" ? `<div class="faint" style="font-size:12px;margin-top:3px">#${esc(b.queuePosition)} in line</div>` : ""}${b.errorMessage ? `<span class="errl" title="${esc(b.errorMessage)}">${esc(b.errorMessage)}</span>` : ""}</td>
+        <td class="nowrap hide-m"><span class="mono">${esc(b.id)}</span><div class="faint" style="font-size:12px">v${esc(b.versionName)} (${esc(b.versionCode)})</div></td>
+        <td class="nowrap hide-m" title="${esc(fmtFull(b.startedAt || b.createdAt))}">${esc(fmtTime(b.startedAt || b.createdAt))}<div class="faint" style="font-size:12px">${esc(ago(b.createdAt))}</div></td>
+        <td class="nowrap hide-m num">${esc(fmtDur(b.durationSec))}</td>
+        <td class="nowrap hide-m">${b.hasApk ? `<a class="dl" href="${esc(artUrl(b.id, "apk"))}">${ic("download")}APK ${esc(fmtBytes(b.apkSize))}</a> ` : ""}${b.hasAab ? `<a class="dl" href="${esc(artUrl(b.id, "aab"))}">${ic("download")}AAB</a>` : ""}${!b.hasApk && !b.hasAab ? '<span class="faint">—</span>' : ""}</td>
+        <td class="chev">${ic("chev")}</td></tr>`;
+      }).join("") + `</tbody></table>`;
+    setHTML($("buildsTable"), html, "buildsT");
+  }
+  function renderDevices() {
+    if (S.view !== "devices" || S.devices == null) return;
+    const all = S.devices, rows = all.filter((d) => match(d, ["displayName", "label", "deviceId", "id"]));
+    $("devCount").textContent = `${all.length} device${all.length === 1 ? "" : "s"}`;
+    const html = !all.length ? empty("phone", "No devices yet", "Phones register automatically the first time they open the WebToApp app.") : !rows.length ? empty("box", "Nothing matches", "Try a different search.") :
+      `<table><thead><tr><th>Device</th><th class="hide-m">Device ID</th><th>Apps</th><th>Builds</th><th class="hide-m">Registered</th><th>Last active</th></tr></thead><tbody>` +
+      rows.map((d) => `<tr style="cursor:default"><td><div class="appc"><div class="av" style="background:${avColor({ name: d.label || d.deviceId })}">${ic("phone")}</div><div><div class="an">${esc(d.displayName || d.label || "Unnamed device")}</div><div class="ap">${esc(d.displayName ? d.label || "" : d.id)}</div></div></div></td>
+        <td class="mono hide-m">${esc(d.deviceId)}</td><td class="num">${esc(d.apps)}</td><td class="num">${esc(d.builds)}</td>
+        <td class="nowrap hide-m">${esc(fmtTime(d.createdAt))}</td><td class="nowrap" title="${esc(fmtFull(d.lastActiveAt))}">${esc(ago(d.lastActiveAt))}</td></tr>`).join("") + `</tbody></table>`;
+    setHTML($("devTable"), html, "devT");
+  }
+  function colorLog(lines) {
+    return lines.map((l) => {
+      const e = esc(l);
+      let c = "";
+      if (/^==|^\[\d\/5\]/.test(l)) c = "lh";
+      else if (/BUILD SUCCESSFUL|APK signature verified|\bSUCCESS\b|Verifies/.test(l)) c = "lo";
+      else if (/FAILED|FAILURE|ERROR|Exception|^e: |error:|went wrong/i.test(l)) c = "le";
+      else if (/WARN|warning:|^w: |deprecated/i.test(l)) c = "lw";
+      else if (/^> Task|^> Configure/.test(l)) c = "lt";
+      return `<span class="ln${c ? " " + c : ""}">${e || " "}</span>`;
+    }).join("");
+  }
+  function renderSrvLog() {
+    if (S.view !== "log" || !S.srv) return;
+    const box = $("srvLog");
+    $("srvLogFile").textContent = S.srv.file || "";
+    const html = S.srv.exists ? (S.srv.lines.length ? colorLog(S.srv.lines) : '<span class="lt">(log is empty)</span>') : `<span class="lt">No log file at ${esc(S.srv.file)}</span>`;
+    const top = box.scrollTop;
+    if (setHTML(box, html, "srv")) box.scrollTop = S.srvFollow ? box.scrollHeight : top;
+  }
+  $("srvFollow").addEventListener("click", () => { S.srvFollow = !S.srvFollow; $("srvFollow").classList.toggle("on", S.srvFollow); if (S.srvFollow) $("srvLog").scrollTop = $("srvLog").scrollHeight; });
+  $("srvLog").addEventListener("scroll", () => { const b = $("srvLog"); const bottom = b.scrollHeight - b.scrollTop - b.clientHeight < 30; if (bottom !== S.srvFollow) { S.srvFollow = bottom; $("srvFollow").classList.toggle("on", bottom); } });
+
+  function renderLists(force) { if (force) { S.sig.appsT = S.sig.buildsT = S.sig.devT = null; } renderApps(); renderBuilds(); renderDevices(); renderSrvLog(); }
+  function renderAll() { renderNav(); renderStats(); renderChart(); renderBreakdown(); renderLive(); renderFeed(); renderHealth(); renderLists(); }
+
+  document.addEventListener("click", (e) => {
+    const seg = e.target.closest("[data-seg]");
+    if (seg) { if (seg.dataset.seg === "app") S.appFilter = seg.dataset.v; else S.buildFilter = seg.dataset.v; S.sig.appSeg = S.sig.buildSeg = null; renderLists(true); return; }
+    if (e.target.closest("a")) return;
+    const el = e.target.closest("[data-app]");
+    if (el && !el.closest("#drawer")) openDrawer(el.dataset.app, el.dataset.build || null);
+  });
+  let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { S.sig.chart = null; renderChart(); }, 120); });
+
+  // ---------- drawer ----------
+  let dApp = null, dBuild = null;
+  function openDrawer(appId, buildId, fromHash) {
+    const changedApp = S.drawer !== appId;
+    S.drawer = appId; S.selBuild = buildId || null; S.follow = true;
+    if (changedApp) { dApp = null; dBuild = null; $("dHead").innerHTML = ""; $("dBody").innerHTML = `<div class="empty" style="padding:80px 0"><b>Loading…</b></div>`; }
+    $("drawer").classList.add("on"); $("scrim").classList.add("on"); $("drawer").setAttribute("aria-hidden", "false");
+    if (!fromHash) history.replaceState(null, "", "#/" + S.view + "?app=" + encodeURIComponent(appId) + (buildId ? "&build=" + encodeURIComponent(buildId) : ""));
+    renderLists(true);
+    loadDrawer().catch(onError);
+  }
+  function closeDrawer(fromHash) {
+    S.drawer = null; S.selBuild = null;
+    $("drawer").classList.remove("on"); $("scrim").classList.remove("on"); $("drawer").setAttribute("aria-hidden", "true");
+    if (!fromHash) history.replaceState(null, "", "#/" + S.view);
+    renderLists(true);
+  }
+  $("dClose").addEventListener("click", () => closeDrawer());
+  $("scrim").addEventListener("click", () => closeDrawer());
+
+  async function loadDrawer() {
+    const id = S.drawer; if (!id) return;
+    let a;
+    try { a = await api("/apps/" + encodeURIComponent(id)); }
+    catch (err) {
+      if (String(err.message).includes("404")) { $("dHead").innerHTML = `<div class="dh-row"><div class="sp"><h3>App not found</h3><div class="meta">It may have been deleted.</div></div></div>`; $("dBody").innerHTML = ""; return; }
+      throw err;
+    }
+    if (S.drawer !== id) return;
+    dApp = a;
+    if (!S.selBuild && a.builds.length) S.selBuild = a.builds[0].id;
+    dBuild = null;
+    if (S.selBuild) { try { dBuild = await api("/builds/" + encodeURIComponent(S.selBuild) + "?tail=1500"); } catch { dBuild = null; } }
+    if (S.drawer !== id) return;
+    renderDrawer();
+  }
+  function renderDrawer() {
+    const a = dApp; if (!a) return;
+    const b = dBuild, u = safeUrl(a.websiteUrl), latest = a.latestBuild;
+    const color = avColor(a);
+    $("dHead").innerHTML = `<div class="glow" style="background:radial-gradient(120% 140% at 0% 0%, ${color}, transparent 60%)"></div>
+      <div class="dh-row">${avatar(a)}<div class="sp"><h3>${esc(a.name)}</h3><div class="meta"><span class="mono">${esc(a.packageName)}</span><span>·</span>${pill(a.status)}</div></div></div>
+      <div class="dh-act">
+        ${u ? `<a class="btn" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${ic("ext")}Open website</a>` : ""}
+        ${latest && latest.hasApk ? `<a class="btn pri" href="${esc(artUrl(latest.id, "apk"))}">${ic("download")}Download APK · ${esc(fmtBytes(latest.apkSize))}</a>` : `<span class="btn" aria-disabled="true">${ic("download")}No APK yet</span>`}
+        ${latest && latest.hasAab ? `<a class="btn" href="${esc(artUrl(latest.id, "aab"))}">${ic("download")}AAB</a>` : ""}
+      </div>`;
+    const f = a.features || {};
+    const ex = a.extras && typeof a.extras === "object" ? a.extras : {};
+    const feats = [["Pull to refresh", f.pullToRefresh], ["Loader", f.loader], ["Full screen", f.fullScreen], ["Nav buttons", f.navigationButtons], ["Links in browser", f.externalLinksInBrowser], ["Notifications", f.notifications], ["Custom icon", a.hasIcon], ["Splash image", a.hasSplash], ["Firebase config", a.hasGoogleServices], ["Signing key", a.hasKeystore]]
+      .concat(Object.entries(ex).filter(([, v]) => typeof v === "boolean").map(([k, v]) => [k.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/^./, (c) => c.toUpperCase()), v]));
+    const sw = (c) => `<span class="sw" style="background:${safeHex(c) || "transparent"}"></span>${esc(c)}`;
+    const rate = a.successCount + a.failedCount ? Math.round((a.successCount / (a.successCount + a.failedCount)) * 100) + "%" : "—";
+    const active = b && (b.status === "IN_PROGRESS" || b.status === "QUEUED");
+    let html = `
+      <div class="tiles">
+        <div class="tile"><b>${esc(a.versionName)}</b><span>Version · code ${esc(a.versionCode)}</span></div>
+        <div class="tile"><b class="num">${esc(a.buildCount)}</b><span>Builds</span></div>
+        <div class="tile"><b class="num">${esc(rate)}</b><span>Success rate</span></div>
+        <div class="tile"><b>${latest ? esc(ago(latest.finishedAt || latest.startedAt || latest.createdAt)) : "—"}</b><span>Last build</span></div>
+      </div>
+`;
+    if (b) {
+      html += `${active ? `<div class="sect" style="padding:14px 16px"><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px"><b>${b.status === "QUEUED" ? "Waiting in queue · #" + esc(b.queuePosition) : "Building · " + esc(b.stage)}</b><span class="muted num">${esc(b.progress)}% · ${esc(fmtDur(b.durationSec))}</span></div><div class="bigbar"><i style="width:${Math.max(3, b.progress)}%"></i></div>${b.status === "IN_PROGRESS" ? stepsHtml(b) : ""}</div>` : ""}
+      ${b.errorMessage ? `<div class="errbox">${ic("alert")}<div><b>Build failed.</b> ${esc(b.errorMessage)}</div></div>` : ""}
+      <div class="term">
+        <div class="term-h"><span class="dots"><i></i><i></i><i></i></span><b>build.log</b><span class="mono" style="font-size:11.5px">${esc(b.id)} · ${esc(b.logTail.length)} lines · ${esc(fmtBytes(b.logBytes))}</span><span class="sp"></span>
+          <button class="tbtn ${S.follow ? "on" : ""}" id="followBtn" type="button">Follow</button>
+          <button class="tbtn" id="copyBtn" type="button">${ic("copy")}Copy</button>
+          ${DEMO ? "" : `<a class="tbtn" href="${esc(withKey("/admin/api/builds/" + encodeURIComponent(b.id) + "/log"))}" target="_blank" rel="noopener">${ic("ext")}Full log</a>`}</div>
+        <pre class="logbox" id="buildLog">${b.logTail.length ? colorLog(b.logTail) : `<span class="lt">${active ? "Waiting for log output…" : "No log was written for this build."}</span>`}${active ? '<span class="cursor"></span>' : ""}</pre>
+      </div>`;
+    }
+    html += a.builds.length ? `<div class="sect"><h4>Build history<span class="badge">${esc(a.builds.length)}</span></h4><ul class="hist">${a.builds.map((x) => `<li data-pick="${esc(x.id)}" class="${x.id === S.selBuild ? "on" : ""}">${pill(x.status)}<span style="min-width:0"><span class="mono">${esc(x.id)}</span> <span class="faint">· v${esc(x.versionName)}</span>${x.errorMessage ? `<span class="errl">${esc(x.errorMessage)}</span>` : ""}</span><span class="muted nowrap num">${esc(fmtDur(x.durationSec))}</span><span class="muted nowrap" title="${esc(fmtFull(x.createdAt))}">${esc(fmtTime(x.createdAt))}</span></li>`).join("")}</ul></div>`
+      : `<div class="sect">${empty("box", "Never built", "This app hasn't been built yet. Start a build from the phone app.")}</div>`;
+    const cfgHtml = `
+      <div class="sect"><h4>Configuration</h4>
+        <div class="kv">
+          <div style="grid-column:span 2"><b>Website</b><span>${u ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(u)}</a>` : esc(a.websiteUrl)}</span></div>
+          <div><b>Owner</b><span>${esc(a.owner)}</span></div>
+          <div><b>Theme</b><span>${sw(a.themeColor)}</span></div>
+          <div><b>Splash</b><span>${sw(a.splashColor)}</span></div>
+          <div><b>Orientation</b><span>${esc(a.orientation)}</span></div>
+          <div><b>Created</b><span>${esc(fmtFull(a.createdAt))}</span></div>
+          <div><b>Updated</b><span>${esc(fmtFull(a.updatedAt))}</span></div>
+          <div><b>App ID</b><span class="mono">${esc(a.id)}</span></div>
+        </div>
+        <div class="feat">${feats.map(([n, on]) => `<span class="chip ${on ? "" : "off"}">${ic(on ? "check" : "x")}${esc(n)}</span>`).join("")}</div>
+      </div>`;
+    html += cfgHtml;
+    const prev = $("buildLog"), prevTop = prev ? prev.scrollTop : 0, bodyTop = $("dBody").scrollTop;
+    $("dBody").innerHTML = html;
+    $("dBody").scrollTop = bodyTop;
+    const log = $("buildLog");
+    if (log) {
+      log.scrollTop = S.follow ? log.scrollHeight : prevTop;
+      log.addEventListener("scroll", () => { const bottom = log.scrollHeight - log.scrollTop - log.clientHeight < 30; if (bottom !== S.follow) { S.follow = bottom; const fb = $("followBtn"); if (fb) fb.classList.toggle("on", bottom); } });
+      $("followBtn").addEventListener("click", () => { S.follow = !S.follow; $("followBtn").classList.toggle("on", S.follow); if (S.follow) log.scrollTop = log.scrollHeight; });
+      $("copyBtn").addEventListener("click", async () => { try { await navigator.clipboard.writeText(b.logTail.join("\n")); toast("Log copied"); } catch { toast("Copy not allowed by browser"); } });
+    }
+    $("dBody").querySelectorAll("[data-pick]").forEach((li) => li.addEventListener("click", () => {
+      S.selBuild = li.dataset.pick; S.follow = true;
+      history.replaceState(null, "", "#/" + S.view + "?app=" + encodeURIComponent(S.drawer) + "&build=" + encodeURIComponent(S.selBuild));
+      loadDrawer().catch(onError);
+    }));
+  }
+
+  // ---------- key modal ----------
+  function showKey() { const m = $("keyModal"); if (!m.classList.contains("on")) { m.classList.add("on"); setTimeout(() => $("keyInput").focus(), 30); } }
+  $("keyForm").addEventListener("submit", (e) => { e.preventDefault(); const v = $("keyInput").value.trim(); if (!v) return; localStorage.setItem(KEY_STORE, v); $("keyModal").classList.remove("on"); tick(true); });
+
+  // ---------- polling ----------
+  function onError(err) {
+    if (String(err && err.message) === "unauthorized") return;
+    S.failing = true;
+    const bn = $("banner");
+    bn.style.display = "flex";
+    bn.innerHTML = ic("alert") + `<span>Can't reach the build server (${esc(err && err.message ? err.message : err)}). Retrying automatically…</span>`;
+    setLive();
+  }
+  function onOk() { S.failing = false; S.lastOk = Date.now(); $("banner").style.display = "none"; setLive(); }
+
+  let n = 0, busy = false;
+  async function tick(force) {
+    if ((S.paused && !force) || busy) return;
+    busy = true;
+    try {
+      const jobs = [api("/overview").then((o) => (S.ov = o)), api("/activity?limit=80").then((r) => (S.act = r.items))];
+      if (force || n % 2 === 0 || S.apps == null) jobs.push(api("/apps").then((r) => (S.apps = r.items)), api("/builds?limit=500").then((r) => (S.builds = r.items)));
+      if (S.view === "devices" && (force || n % 2 === 0 || S.devices == null)) jobs.push(api("/devices").then((r) => (S.devices = r.items)));
+      if (S.view === "log") jobs.push(api("/server-log?lines=500").then((r) => (S.srv = r)));
+      const live = dBuild && (dBuild.status === "IN_PROGRESS" || dBuild.status === "QUEUED");
+      if (S.drawer && (force || live || n % 4 === 0)) jobs.push(loadDrawer());
+      await Promise.all(jobs);
+      renderAll();
+      onOk();
+    } catch (e) { onError(e); }
+    finally { busy = false; n++; }
+  }
+  setLive();
+  renderNav();
+  applyRoute();
+  tick(true);
+  setInterval(() => tick(false), 3000);
+  setInterval(setLive, 1000);
+})();
+</script>
+</body>
+</html>
