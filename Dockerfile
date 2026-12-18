@@ -39,7 +39,6 @@ ENV DATA_DIR=/data \
     W2A_GRADLE_USER_HOME=/gradle \
     PORT=3000 \
     HOST=0.0.0.0
-VOLUME ["/data", "/gradle"]
 EXPOSE 3000
 WORKDIR /opt/webtoapp/server
 CMD ["node", "--disable-warning=ExperimentalWarning", "dist/index.js"]
